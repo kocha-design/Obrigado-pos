@@ -6,9 +6,11 @@ from django.views.decorators.csrf import csrf_exempt
 from django.db import transaction
 import json
 import uuid
-
+from django.utils import timezone
+from django.db.models import Sum
 from .models import Sale, SaleItem, Customer
 from inventory.models import Product, Category
+from django.db import models
 
 @login_required(login_url='/admin/login/')
 def pos_view(request):
@@ -175,3 +177,50 @@ def sales_history(request):
         'sales': sales,
     }
     return render(request, 'sales_history.html', context)
+
+
+# Dashboard View
+@login_required(login_url='/admin/login/')
+def dashboard(request):
+    from django.utils import timezone
+    from django.db.models import Sum
+    
+    today = timezone.now().date()
+    today_sales = Sale.objects.filter(created_at__date=today, status='completed')
+    
+    total_sales_today = today_sales.aggregate(Sum('total'))['total__sum'] or 0
+    transactions_today = today_sales.count()
+    
+    context = {
+        'total_sales_today': total_sales_today,
+        'transactions_today': transactions_today,
+        'recent_sales': Sale.objects.all().order_by('-created_at')[:5],
+        # Kama una low_stock, ongeza hapa
+    }
+    return render(request, 'dashboard.html', context)
+
+# POS View
+@login_required(login_url='/admin/login/')
+def pos_view(request):
+    if connection.schema_name == 'public':
+        return render(request, 'public_home.html') 
+    
+    products = Product.objects.filter(is_active=True)
+    categories = Category.objects.all()
+    
+    context = {
+        'products': products,
+        'categories': categories,
+    }
+    return render(request, 'pos.html', context)
+
+@login_required(login_url='/admin/login/')
+def product_list(request):
+    products = Product.objects.all().order_by('name')
+    categories = Category.objects.all()
+    
+    context = {
+        'products': products,
+        'categories': categories,
+    }
+    return render(request, 'products.html', context)

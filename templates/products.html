@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Products - Obrigado POS{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <h2>Products / Inventory</h2>
+    <button class="btn-primary">+ Add Product</button>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Barcode</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td><strong>{{ product.name }}</strong></td>
+                <td>{{ product.barcode|default:"-" }}</td>
+                <td>{{ product.category.name|default:"Uncategorized" }}</td>
+                <td>TZS {{ product.selling_price|floatformat:2 }}</td>
+                <td>{{ product.stock_qty }}</td>
+                <td>
+                    {% if product.stock_qty <= product.low_stock_alert %}
+                        <span class="badge badge-danger">Low Stock</span>
+                    {% else %}
+                        <span class="badge badge-success">In Stock</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn-sm btn-view">Edit</button>
+                    <button class="btn-sm btn-danger" style="background: #DC3545; color: white;">Delete</button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" style="text-align: center; padding: 20px;">No products added yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

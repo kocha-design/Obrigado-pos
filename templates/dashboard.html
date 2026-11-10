@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Obrigado POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Dashboard Overview</h2>
+</div>
+
+<!-- Kadi za Juu (Stats) -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #e3f2fd; color: #1A85FF;"><i class="fas fa-shopping-cart"></i></div>
+        <div class="stat-details">
+            <h3>TZS {{ total_sales_today|floatformat:2 }}</h3>
+            <p>Today's Sales</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #e8f5e9; color: #28A745;"><i class="fas fa-receipt"></i></div>
+        <div class="stat-details">
+            <h3>{{ transactions_today }}</h3>
+            <p>Transactions Today</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #ffebee; color: #DC3545;"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-details">
+            <h3>{{ low_stock_count }}</h3>
+            <p>Low Stock Items</p>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-layout">
+    <!-- Recent Sales -->
+    <div class="card">
+        <h3>Recent Sales</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Receipt</th>
+                    <th>Amount</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in recent_sales %}
+                <tr>
+                    <td>{{ sale.receipt_no }}</td>
+                    <td>TZS {{ sale.total|floatformat:2 }}</td>
+                    <td>{{ sale.created_at|timesince }} ago</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">No recent sales.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Low Stock Alerts -->
+    <div class="card">
+        <h3>Low Stock Alerts</h3>
+        <ul class="alert-list">
+            {% for product in low_stock_products %}
+            <li>
+                <span>{{ product.name }}</span>
+                <span class="badge badge-danger">{{ product.stock_qty }} left</span>
+            </li>
+            {% empty %}
+            <li>All products are well stocked.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

@@ -16,11 +16,19 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from sales.views import pos_view, process_checkout, sales_history
+from sales.views import pos_view, process_checkout, sales_history, dashboard, product_list
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', pos_view, name='pos_home'),
+    
+    # Dashboard ipo kwenye ukurasa wa mwanzo (Home)
+    path('', dashboard, name='dashboard_home'), 
+    
+    # POS ipo kwenye /pos/
+    path('pos/', pos_view, name='pos_home'),   
+    
+    # Nyinginezo
     path('api/checkout/', process_checkout, name='process_checkout'),
     path('sales-history/', sales_history, name='sales_history'),
+    path('products/', product_list, name='product_list'),
 ]

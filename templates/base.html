@@ -17,15 +17,32 @@
                 <h2>Obrigado POS</h2>
                 <p>Smart POS, Real Services</p>
             </div>
-            <ul class="nav-links">
-                <li><a href="#"><i class="fas fa-chart-line"></i> Dashboard</a></li>
-                <li class="active"><a href="{% url 'pos_home' %}"><i class="fas fa-shopping-cart"></i> POS / Checkout</a></li>
-                <li><a href="#"><i class="fas fa-box"></i> Products</a></li>
-                <li><a href="#"><i class="fas fa-users"></i> Customers</a></li>
-                <li><a href="#"><i class="fas fa-truck"></i> Suppliers</a></li>
-                <li><a href="{% url 'sales_history' %}"><i class="fas fa-file-invoice"></i> Sales History</a></li>
-                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
-            </ul>
+<ul class="nav-links">
+    <!-- Dashboard -->
+    <li class="{% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+        <a href="{% url 'dashboard_home' %}"><i class="fas fa-chart-line"></i> Dashboard</a>
+    </li>
+    
+    <!-- POS -->
+    <li class="{% if request.resolver_match.url_name == 'pos_home' %}active{% endif %}">
+        <a href="{% url 'pos_home' %}"><i class="fas fa-shopping-cart"></i> POS / Checkout</a>
+    </li>
+    
+    <!-- Products -->
+    <li class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
+        <a href="{% url 'product_list' %}"><i class="fas fa-box"></i> Products</a>
+    </li>
+
+    <!-- Sales History -->
+    <li class="{% if request.resolver_match.url_name == 'sales_history' %}active{% endif %}">
+        <a href="{% url 'sales_history' %}"><i class="fas fa-file-invoice"></i> Sales History</a>
+    </li>
+    
+    <!-- Nyinginezo (bado hazijafanywa) -->
+    <li><a href="#"><i class="fas fa-users"></i> Customers</a></li>
+    <li><a href="#"><i class="fas fa-truck"></i> Suppliers</a></li>
+    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+</ul>
             <div class="sidebar-footer">
                 <a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
             </div>
