@@ -28,7 +28,7 @@
             <p>No products found. Please add products in the admin panel.</p>
             {% endfor %}
         </div>
-    </div> <!-- <--- HAPA: Umefunga products-section vizuri -->
+    </div> 
 
     <!-- Cart (Kulia) -->
     <div class="cart-section">
@@ -41,29 +41,54 @@
             <p class="empty-cart-msg">Cart is empty</p>
         </div>
         
+        <!-- Customer & Payment Type Selection (MPYA) -->
+        <div class="cart-summary" style="border-top: none; padding-top: 0;">
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label style="font-size: 13px; font-weight: bold;">Customer (Optional)</label>
+                <select id="customerSelect" class="form-control" style="padding: 8px; width: 100%; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">-- Walk-in Customer --</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.id }}">{{ customer.name }} (Debt: TZS {{ customer.outstanding_balance }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label style="font-size: 13px; font-weight: bold;">Payment Type</label>
+                <div style="display: flex; gap: 15px; margin-top: 5px;">
+                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                        <input type="radio" name="paymentType" value="cash" checked onchange="togglePaymentType()"> Cash
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                        <input type="radio" name="paymentType" value="credit" onchange="togglePaymentType()"> Credit (Mkopo)
+                    </label>
+                </div>
+            </div>
+        </div>
+
         <div class="cart-summary">
             <div class="summary-row">
                 <span>Subtotal</span>
-                <span>TZS 0</span>
+                <span id="cartSubtotal">TZS 0</span>
             </div>
             <div class="summary-row">
                 <span>VAT (18%)</span>
-                <span>TZS 0</span>
+                <span id="cartVat">TZS 0</span>
             </div>
             <div class="summary-row">
                 <span>Discount</span>
-                <span>TZS 0</span>
+                <span id="cartDiscount">TZS 0</span>
             </div>
             <div class="summary-row total-row">
                 <span>TOTAL</span>
-                <span>TZS 0</span>
+                <span id="cartTotal">TZS 0</span>
             </div>
-            <button class="btn-checkout">Checkout</button>
+            <button class="btn-checkout" onclick="openCheckoutModal()">Checkout</button>
         </div>
-    </div> <!-- <--- HAPA: Umefunga cart-section vizuri -->
-</div> <!-- <--- HAPA: Umefunga pos-layout vizuri -->
+    </div> 
+</div> 
 
-<!-- Checkout Modal (Hii sasa ipo ndani ya block content) -->
+<!-- Checkout Modal -->
 <div id="checkoutModal" class="modal" style="display: none;">
     <div class="modal-content">
         <h2>Complete Payment</h2>
@@ -72,11 +97,17 @@
                 <p>Total Amount: <strong id="modalTotalAmount">TZS 0</strong></p>
             </div>
             
-            <label for="amountPaidInput">Amount Paid (Cash):</label>
-            <input type="number" id="amountPaidInput" class="form-control" placeholder="Enter amount..." oninput="calculateChange()">
-            
-            <div class="change-display">
-                <p>Change: <strong id="modalChange">TZS 0</strong></p>
+            <div id="cashPaymentSection">
+                <label for="amountPaidInput">Amount Paid (Cash):</label>
+                <input type="number" id="amountPaidInput" class="form-control" placeholder="Enter amount..." oninput="calculateChange()">
+                
+                <div class="change-display">
+                    <p>Change: <strong id="modalChange">TZS 0</strong></p>
+                </div>
+            </div>
+
+            <div id="creditPaymentSection" style="display: none;">
+                <p style="color: #DC3545; font-weight: bold; text-align: center;">This will be added to the customer's debt.</p>
             </div>
         </div>
         <div class="modal-footer">
@@ -88,4 +119,4 @@
 
 <!-- JavaScript yetu -->
 <script src="{% static 'js/pos.js' %}"></script>
-{% endblock %} <!-- <--- HAPA: Mwisho wa block content -->
+{% endblock %}

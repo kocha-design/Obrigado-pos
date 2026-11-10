@@ -170,3 +170,58 @@ function getCookie(name) {
     }
     return cookieValue;
 }
+
+
+function togglePaymentType() {
+    let paymentType = document.querySelector('input[name="paymentType"]:checked').value;
+    let customerSelect = document.getElementById('customerSelect');
+    
+    if (paymentType === 'credit') {
+        customerSelect.required = true;
+    } else {
+        customerSelect.required = false;
+    }
+}
+
+// Badilisha submitSale ili itume taarifa za mteja na aina ya malipo
+function submitSale() {
+    let amountPaid = parseFloat(document.getElementById('amountPaidInput').value) || 0;
+    let paymentType = document.querySelector('input[name="paymentType"]:checked').value;
+    let customerId = document.getElementById('customerSelect').value;
+
+    if (paymentType === 'credit' && !customerId) {
+        alert("Please select a customer for credit sale!");
+        return;
+    }
+
+    if (paymentType === 'cash' && amountPaid < currentTotal) {
+        alert("Amount paid is less than total!");
+        return;
+    }
+
+    fetch('/api/checkout/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            cart: cart,
+            amount_paid: amountPaid,
+            payment_type: paymentType,
+            customer_id: customerId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(`Sale Completed!\nReceipt: ${data.receipt_no}\nChange: TZS ${data.change.toLocaleString()}`);
+            window.location.reload();
+        } else {
+            alert("Error: " + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}

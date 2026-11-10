@@ -34,17 +34,17 @@ def add_customer(request):
 
 @login_required(login_url='/admin/login/')
 def pos_view(request):
-    # Angalia kama tupo kwenye public schema
     if connection.schema_name == 'public':
         return render(request, 'public_home.html') 
     
-    # Kama tupo kwenye duka (tenant), vuta bidhaa
     products = Product.objects.filter(is_active=True)
     categories = Category.objects.all()
+    customers = Customer.objects.all() # <--- Ongeza hii
     
     context = {
         'products': products,
         'categories': categories,
+        'customers': customers, # <--- Ongeza hii
     }
     return render(request, 'pos.html', context)
 
@@ -57,6 +57,8 @@ def process_checkout(request):
             data = json.loads(request.body)
             cart_items = data.get('cart', [])
             amount_paid = float(data.get('amount_paid', 0))
+            payment_type = data.get('payment_type', 'cash') # 'cash' au 'credit'
+            customer_id = data.get('customer_id') # Optional
             
             if not cart_items:
                 return JsonResponse({'success': False, 'error': 'Cart is empty'})
@@ -67,21 +69,32 @@ def process_checkout(request):
                     product = Product.objects.get(id=item['id'])
                     if product.stock_qty < item['qty']:
                         return JsonResponse({'success': False, 'error': f'Not enough stock for {product.name}'})
-                    
                     subtotal += float(product.selling_price) * item['qty']
 
                 vat_amount = subtotal * 0.18
                 total = subtotal + vat_amount
                 
-                if amount_paid < total:
-                    return JsonResponse({'success': False, 'error': 'Amount paid is less than total'})
+                customer = None
+                if payment_type == 'credit':
+                    if not customer_id:
+                        return JsonResponse({'success': False, 'error': 'Please select a customer for credit sale'})
+                    customer = Customer.objects.get(id=customer_id)
+                    # Angalia kama deni linazidi credit limit
+                    if (float(customer.outstanding_balance) + total) > float(customer.credit_limit):
+                        return JsonResponse({'success': False, 'error': 'Credit limit exceeded!'})
+                    amount_paid = 0 # Hakuna pesa iliyolipwa kwa sasa
+                else:
+                    if amount_paid < total:
+                        return JsonResponse({'success': False, 'error': 'Amount paid is less than total'})
 
                 change = amount_paid - total
-                
+                if change < 0: change = 0
+
                 receipt_no = f"RCPT-{uuid.uuid4().hex[:8].upper()}"
                 sale = Sale.objects.create(
                     receipt_no=receipt_no,
                     cashier=request.user,
+                    customer=customer, # Hifadhi mteja kama alichaguliwa
                     subtotal=subtotal,
                     vat_amount=vat_amount,
                     total=total,
@@ -92,7 +105,6 @@ def process_checkout(request):
 
                 for item in cart_items:
                     product = Product.objects.get(id=item['id'])
-                    
                     SaleItem.objects.create(
                         sale=sale,
                         product=product,
@@ -100,9 +112,13 @@ def process_checkout(request):
                         unit_price=product.selling_price,
                         line_total=float(product.selling_price) * item['qty']
                     )
-                    
                     product.stock_qty -= item['qty']
                     product.save()
+
+                # Kama ni Mkopo, ongeza deni kwa mteja
+                if payment_type == 'credit' and customer:
+                    customer.outstanding_balance = float(customer.outstanding_balance) + total
+                    customer.save()
 
             return JsonResponse({
                 'success': True, 
@@ -284,3 +300,19 @@ def delete_product(request, product_id):
         return redirect('product_list')
     
     return render(request, 'delete_product.html', {'product': product})
+
+@login_required(login_url='/admin/login/')
+def pay_debt(request, customer_id):
+    customer = Customer.objects.get(id=customer_id)
+    
+    if request.method == 'POST':
+        amount = float(request.POST.get('amount', 0))
+        if amount > 0 and amount <= float(customer.outstanding_balance):
+            customer.outstanding_balance -= amount
+            customer.save()
+            messages.success(request, f"Debt of TZS {amount} paid successfully!")
+            return redirect('customer_list')
+        else:
+            messages.error(request, "Invalid amount!")
+    
+    return render(request, 'pay_debt.html', {'customer': customer})

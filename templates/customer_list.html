@@ -18,6 +18,7 @@
                 <th>Email</th>
                 <th>Credit Limit</th>
                 <th>Outstanding Balance</th>
+                <th>Action</th> <!-- Tumeongeza safu ya Action -->
             </tr>
         </thead>
         <tbody>
@@ -34,9 +35,17 @@
                         <span class="badge badge-success">TZS 0.00</span>
                     {% endif %}
                 </td>
+                <td>
+                    <!-- Kitufe cha Pay Debt kinaonekana tu kama mteja ana deni -->
+                    {% if customer.outstanding_balance > 0 %}
+                        <a href="{% url 'pay_debt' customer.id %}" class="btn-sm btn-view" style="text-decoration: none; display: inline-block;">Pay Debt</a>
+                    {% else %}
+                        <span style="color: #999; font-size: 12px;">No Debt</span>
+                    {% endif %}
+                </td>
             </tr>
             {% empty %}
-            <tr><td colspan="5" style="text-align: center; padding: 20px;">No customers added yet.</td></tr>
+            <tr><td colspan="6" style="text-align: center; padding: 20px;">No customers added yet.</td></tr>
             {% endfor %}
         </tbody>
     </table>
