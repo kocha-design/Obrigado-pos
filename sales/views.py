@@ -614,3 +614,26 @@ def login_choice(request):
             return redirect('dashboard_home')
     
     return render(request, 'login_choice.html')
+
+from customers.models import Client
+
+def find_store(request):
+    if request.method == 'POST':
+        query = request.POST.get('query', '').lower().strip()
+        
+        # Tafuta duka kwa jina au subdomain
+        tenant = Client.objects.filter(
+            schema_name__icontains=query
+        ).exclude(schema_name='public').first()
+        
+        if not tenant:
+            tenant = Client.objects.filter(
+                name__icontains=query
+            ).exclude(schema_name='public').first()
+        
+        if tenant:
+            return redirect(f'http://{tenant.schema_name}.localhost:8000/login/')
+        else:
+            messages.error(request, "Store not found. Please check your store name or contact support.")
+    
+    return render(request, 'find_store.html')
