@@ -42,7 +42,10 @@ from sales.views import (
     terms_page,
     superadmin_dashboard,
     superadmin_login,
-    superadmin_logout
+    superadmin_logout,
+    subscription_expired,
+    impersonate_tenant,
+    login_choice
 )
 
 urlpatterns = [
@@ -81,5 +84,8 @@ urlpatterns = [
     path('superadmin/login/', superadmin_login, name='superadmin_login'),
     path('superadmin/dashboard/', superadmin_dashboard, name='superadmin_dashboard'),
     path('superadmin/logout/', superadmin_logout, name='superadmin_logout'),
+    path('subscription-expired/', subscription_expired, name='subscription_expired'),
+    path('superadmin/impersonate/<int:tenant_id>/', impersonate_tenant, name='impersonate_tenant'),
+    path('login-choice/', login_choice, name='login_choice'),
 ]
 

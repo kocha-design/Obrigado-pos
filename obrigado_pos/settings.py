@@ -69,6 +69,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'obrigado_pos.middleware.SubscriptionMiddleware', 
 ]
 
 ROOT_URLCONF = 'obrigado_pos.urls'

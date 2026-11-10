@@ -463,9 +463,14 @@ def view_receipt(request, sale_id):
     return render(request, 'receipt.html', context)
 
 def landing_page(request):
-    # Angalia kama mtu yupo kwenye public schema
+    # Kama mtu tayari ameingia, mpeleke kwenye dashboard yake
+    if request.user.is_authenticated:
+        if request.user.is_superuser and connection.schema_name == 'public':
+            return redirect('superadmin_dashboard')
+        elif connection.schema_name != 'public':
+            return redirect('dashboard_home')
+    
     if connection.schema_name != 'public':
-        # Kama yupo kwenye duka, mpeleke kwenye login ya duka hilo
         return redirect('custom_login')
     
     return render(request, 'landing_page.html')
@@ -554,3 +559,49 @@ def superadmin_login(request):
 def superadmin_logout(request):
     logout(request)
     return redirect('superadmin_login')
+
+def subscription_expired(request):
+    return render(request, 'subscription_expired.html')
+
+
+from django.contrib.auth import login
+from django.contrib.auth.models import User
+
+@login_required(login_url='/superadmin/login/')
+def impersonate_tenant(request, tenant_id):
+    if not request.user.is_superuser or connection.schema_name != 'public':
+        return redirect('landing_page')
+    
+    tenant = Client.objects.get(id=tenant_id)
+    
+    # Hifadhi super admin katika session ili uweze kurudi
+    request.session['superadmin_id'] = request.user.id
+    
+    # Ingia kwenye schema ya duka
+    old_tenant = connection.tenant
+    connection.set_tenant(tenant)
+    
+    # Tafuta admin wa duka hilo (au unda mmoja)
+    try:
+        store_admin = User.objects.filter(is_superuser=True).first()
+        if store_admin:
+            login(request, store_admin, backend='django.contrib.auth.backends.ModelBackend')
+    except User.DoesNotExist:
+        messages.error(request, "No admin found for this store.")
+        connection.set_tenant(old_tenant)
+        return redirect('superadmin_dashboard')
+    
+    # Rudisha connection kwenye public schema
+    connection.set_tenant(old_tenant)
+    
+    return redirect('dashboard_home')
+
+def login_choice(request):
+    # Kama mtu tayari ameingia, mpeleke kwenye dashboard yake
+    if request.user.is_authenticated:
+        if request.user.is_superuser and connection.schema_name == 'public':
+            return redirect('superadmin_dashboard')
+        elif connection.schema_name != 'public':
+            return redirect('dashboard_home')
+    
+    return render(request, 'login_choice.html')
