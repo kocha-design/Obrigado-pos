@@ -35,7 +35,9 @@
                     {% endif %}
                 </td>
                 <td>
-                    <button class="btn-sm btn-view" onclick="alert('Receipt view coming soon!')">View</button>
+                    
+    <a href="{% url 'view_receipt' sale.id %}" class="btn-sm btn-view" style="text-decoration: none; display: inline-block;">View</a>
+
                 </td>
             </tr>
             {% empty %}

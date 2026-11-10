@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Obrigado POS</title>
+    {% load static %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { height: 100vh; display: flex; background-color: #F8FAFC; overflow: hidden; }
+
+        /* Upande wa Kushoto - Branding */
+        .login-left {
+            flex: 1.2;
+            background: linear-gradient(135deg, rgba(0, 59, 115, 0.95) 0%, rgba(26, 133, 255, 0.85) 100%), 
+                        url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px;
+            color: white;
+            position: relative;
+        }
+        
+        /* Nembo ndogo juu */
+        .logo-badge {
+            position: absolute;
+            top: 40px;
+            left: 60px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .logo-badge i { font-size: 28px; color: #1A85FF; background: white; padding: 8px; border-radius: 12px; }
+
+        .login-left h1 { font-size: 52px; margin-bottom: 15px; font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; }
+        .login-left p { font-size: 18px; color: #e2e8f0; margin-bottom: 50px; line-height: 1.6; max-width: 480px; font-weight: 300; }
+        
+        .features-list { list-style: none; }
+        .features-list li { display: flex; align-items: center; gap: 18px; margin-bottom: 25px; font-size: 16px; font-weight: 400; }
+        .features-list li i { 
+            color: #1A85FF; background: rgba(255, 255, 255, 0.95); 
+            width: 36px; height: 36px; display: flex; justify-content: center; align-items: center;
+            border-radius: 50%; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Upande wa Kulia - Fomu */
+        .login-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: white;
+            padding: 40px;
+            position: relative;
+        }
+        
+        .login-form-container {
+            width: 100%;
+            max-width: 420px;
+        }
+        
+        .welcome-icon {
+            width: 50px; height: 50px; background: #EBF4FF; color: #1A85FF;
+            display: flex; justify-content: center; align-items: center;
+            border-radius: 12px; font-size: 24px; margin-bottom: 25px;
+        }
+
+        .login-form-container h2 { color: #003B73; font-size: 32px; margin-bottom: 8px; font-weight: 800; letter-spacing: -0.5px; }
+        .login-form-container p { color: #64748B; margin-bottom: 35px; font-size: 15px; font-weight: 400; }
+        
+        .form-group { margin-bottom: 22px; position: relative; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #334155; font-size: 13px; }
+        .form-group input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            background: #F8FAFC;
+            color: #1E293B;
+            font-weight: 500;
+        }
+        .form-group input:focus {
+            border-color: #1A85FF;
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(26, 133, 255, 0.15);
+        }
+        .form-group i {
+            position: absolute;
+            left: 16px;
+            top: 41px;
+            color: #94A3B8;
+            font-size: 18px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #64748B;
+        }
+        .form-actions label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; }
+        .form-actions input[type="checkbox"] { accent-color: #1A85FF; width: 16px; height: 16px; }
+        .form-actions a { color: #1A85FF; text-decoration: none; font-weight: 600; }
+        .form-actions a:hover { text-decoration: underline; }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, #1A85FF, #003B73);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(26, 133, 255, 0.3);
+        }
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 59, 115, 0.4);
+        }
+
+        .alert {
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            background: #FEF2F2;
+            color: #991B1B;
+            border-left: 4px solid #DC3545;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .login-left { display: none; }
+            .login-right { width: 100%; background: #F8FAFC; }
+            .login-form-container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Upande wa Kushoto: Branding -->
+    <div class="login-left">
+        <div class="logo-badge">
+            <i class="fas fa-cash-register"></i> OBRIGADO
+        </div>
+        
+        <h1>Smart POS,<br>Real Services.</h1>
+        <p>Empowering Tanzanian Businesses to manage sales, track debts, and grow with confidence.</p>
+        
+        <ul class="features-list">
+            <li><i class="fas fa-check"></i> Manage sales & inventory effortlessly</li>
+            <li><i class="fas fa-check"></i> Track customer debts (Madeni) securely</li>
+            <li><i class="fas fa-check"></i> Real-time business reports & analytics</li>
+            <li><i class="fas fa-check"></i> Powered by Random Technology Solutions</li>
+        </ul>
+    </div>
+
+    <!-- Upande wa Kulia: Fomu -->
+    <div class="login-right">
+        <div class="login-form-container">
+            <div class="welcome-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            
+            <h2>Welcome Back</h2>
+            <p>Please enter your credentials to access your dashboard.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert"><i class="fas fa-exclamation-circle"></i> {{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Username</label>
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" placeholder="e.g. juma" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                </div>
+                
+                <div class="form-actions">
+                    <label>
+                        <input type="checkbox" name="remember_me"> Remember me
+                    </label>
+                    <a href="{% url 'forgot_password' %}">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    Sign In <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 40px; font-size: 13px; color: #94A3B8;">
+                &copy; 2026 Random Technology Solutions.<br>All rights reserved.
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

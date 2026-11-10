@@ -143,3 +143,7 @@ body { background-color: var(--bg-light); color: var(--text-dark); }
 .alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28A745; }
 .alert-error { background: #f8d7da; color: #721c24; border-left: 4px solid #DC3545; }
 .alert-warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+
+.sidebar-footer button:hover {
+    color: #fff !important;
+}

@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.db.models import Sum, F
 import json
 import uuid
-
+from django.contrib.auth import logout
 from .models import Sale, SaleItem, Customer
 from .forms import ProductForm
 from inventory.models import Product, Category
@@ -17,8 +17,30 @@ from .forms import CustomerForm
 from .forms import SupplierForm
 from inventory.models import Supplier
 from inventory.models import StoreSettings
+from django.contrib.auth import authenticate, login
+from customers.models import PasswordResetRequest
+from django.db import connection
 
-@login_required(login_url='/admin/login/')
+def forgot_password(request):
+    tenant_name = connection.tenant.name # Inapata jina la duka (mfano: Duka La Familia)
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        phone = request.POST.get('phone')
+        message = request.POST.get('message')
+        
+        PasswordResetRequest.objects.create(
+            tenant_name=tenant_name,
+            username=username,
+            phone=phone,
+            message=message
+        )
+        messages.success(request, "Your request has been sent to the administrator. You will be contacted shortly.")
+        return redirect('custom_login')
+        
+    return render(request, 'forgot_password.html', {'tenant_name': tenant_name})
+
+@login_required(login_url='/login/')
 def store_settings(request):
     # Tunachukua settings ya kwanza (kwa kuwa ni duka moja)
     settings, created = StoreSettings.objects.get_or_create(id=1)
@@ -34,12 +56,12 @@ def store_settings(request):
         return redirect('store_settings')
         
     return render(request, 'settings.html', {'settings': settings})
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def supplier_list(request):
     suppliers = Supplier.objects.all().order_by('name')
     return render(request, 'supplier_list.html', {'suppliers': suppliers})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def add_supplier(request):
     if request.method == 'POST':
         form = SupplierForm(request.POST)
@@ -50,12 +72,12 @@ def add_supplier(request):
     else:
         form = SupplierForm()
     return render(request, 'add_supplier.html', {'form': form})
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def customer_list(request):
     customers = Customer.objects.all().order_by('name')
     return render(request, 'customer_list.html', {'customers': customers})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def add_customer(request):
     if request.method == 'POST':
         form = CustomerForm(request.POST)
@@ -67,7 +89,7 @@ def add_customer(request):
         form = CustomerForm()
     return render(request, 'add_customer.html', {'form': form})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def pos_view(request):
     if connection.schema_name == 'public':
         return render(request, 'public_home.html') 
@@ -84,7 +106,7 @@ def pos_view(request):
     return render(request, 'pos.html', context)
 
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 @csrf_exempt 
 def process_checkout(request):
     if request.method == 'POST':
@@ -167,7 +189,7 @@ def process_checkout(request):
 
     return JsonResponse({'success': False, 'error': 'Invalid request method'})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 @csrf_exempt # Kwa majaribio. Kwenye production tutaweka ulinzi wa CSRF
 def process_checkout(request):
     if request.method == 'POST':
@@ -239,7 +261,7 @@ def process_checkout(request):
 
     return JsonResponse({'success': False, 'error': 'Invalid request method'})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def sales_history(request):
     # Vuta mauzo yote, yaliyopangwa kuanzia ya karibuni
     sales = Sale.objects.all().order_by('-created_at')
@@ -251,7 +273,7 @@ def sales_history(request):
 
 
 # Dashboard View
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def dashboard(request):
     from django.utils import timezone
     from django.db.models import Sum
@@ -271,7 +293,7 @@ def dashboard(request):
     return render(request, 'dashboard.html', context)
 
 # POS View
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def pos_view(request):
     if connection.schema_name == 'public':
         return render(request, 'public_home.html') 
@@ -285,7 +307,7 @@ def pos_view(request):
     }
     return render(request, 'pos.html', context)
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def product_list(request):
     products = Product.objects.all().order_by('name')
     categories = Category.objects.all()
@@ -296,7 +318,7 @@ def product_list(request):
     }
     return render(request, 'products.html', context)
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def add_product(request):
     if request.method == 'POST':
         form = ProductForm(request.POST)
@@ -311,7 +333,7 @@ def add_product(request):
     categories = Category.objects.all()
     return render(request, 'add_product.html', {'form': form, 'categories': categories})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def edit_product(request, product_id):
     product = Product.objects.get(id=product_id)
     
@@ -326,7 +348,7 @@ def edit_product(request, product_id):
     
     return render(request, 'edit_product.html', {'form': form, 'product': product})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def delete_product(request, product_id):
     product = Product.objects.get(id=product_id)
     if request.method == 'POST':
@@ -336,7 +358,7 @@ def delete_product(request, product_id):
     
     return render(request, 'delete_product.html', {'product': product})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def pay_debt(request, customer_id):
     customer = Customer.objects.get(id=customer_id)
     
@@ -351,3 +373,40 @@ def pay_debt(request, customer_id):
             messages.error(request, "Invalid amount!")
     
     return render(request, 'pay_debt.html', {'customer': customer})
+
+def custom_logout(request):
+    logout(request)
+    return redirect('custom_login') # Tutatengeneza ukurasa huu wa login baadaye
+
+def custom_login(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard_home')
+        
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        
+        if user is not None:
+            login(request, user)
+            return redirect('dashboard_home')
+        else:
+            messages.error(request, "Invalid username or password.")
+            
+    return render(request, 'login.html')
+
+@login_required(login_url='/login/')
+def view_receipt(request, sale_id):
+    # Vuta mauzo husika pamoja na vitu vyake (SaleItems)
+    sale = Sale.objects.get(id=sale_id)
+    items = sale.items.all() # Inatumia related_name='items' tuliyoweka kwenye SaleItem model
+    
+    # Chukua settings za duka kwa ajili ya kichwa cha risiti
+    store = StoreSettings.objects.first()
+    
+    context = {
+        'sale': sale,
+        'items': items,
+        'store': store,
+    }
+    return render(request, 'receipt.html', context)

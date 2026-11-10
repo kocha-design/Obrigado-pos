@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Receipt - {{ sale.receipt_no }}</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace; /* Font ya kawaida ya risiti */
+            font-size: 12px;
+            width: 80mm; /* Upana wa karatasi ya thermal printer */
+            margin: 0 auto;
+            padding: 10px;
+            color: #000;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .header { margin-bottom: 15px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
+        .header h2 { margin: 0 0 5px 0; font-size: 18px; }
+        .header p { margin: 2px 0; }
+        .items-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        .items-table th, .items-table td { padding: 4px 0; text-align: left; }
+        .items-table th { border-bottom: 1px dashed #000; }
+        .summary { border-top: 1px dashed #000; padding-top: 10px; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .total-row { font-weight: bold; font-size: 14px; margin-top: 5px; border-top: 1px dashed #000; padding-top: 5px; }
+        .footer { margin-top: 20px; text-align: center; font-size: 10px; border-top: 1px dashed #000; padding-top: 10px; }
+        
+        /* Vitufe vya kudhibiti (Havitaonekana kwenye print) */
+        .no-print { margin-top: 20px; text-align: center; }
+        .btn { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-print { background: #1A85FF; color: white; }
+        .btn-back { background: #eee; color: #333; text-decoration: none; display: inline-block; }
+
+        @media print {
+            .no-print { display: none; }
+            body { width: 100%; margin: 0; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header text-center">
+        <h2>{{ store.store_name|default:"Obrigado POS" }}</h2>
+        {% if store.address %}<p>{{ store.address }}</p>{% endif %}
+        {% if store.phone %}<p>Tel: {{ store.phone }}</p>{% endif %}
+        {% if store.tin_number %}<p>TIN: {{ store.tin_number }}</p>{% endif %}
+    </div>
+
+    <div>
+        <p><strong>Receipt No:</strong> {{ sale.receipt_no }}</p>
+        <p><strong>Date:</strong> {{ sale.created_at|date:"d/m/Y H:i" }}</p>
+        <p><strong>Cashier:</strong> {{ sale.cashier.username|title }}</p>
+        {% if sale.customer %}
+        <p><strong>Customer:</strong> {{ sale.customer.name }}</p>
+        {% endif %}
+    </div>
+
+    <table class="items-table" style="margin-top: 10px;">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product.name|truncatechars:15 }}</td>
+                <td class="text-center">{{ item.qty }}</td>
+                <td class="text-right">{{ item.unit_price }}</td>
+                <td class="text-right">{{ item.line_total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="summary">
+        <div class="summary-row">
+            <span>Subtotal:</span>
+            <span>TZS {{ sale.subtotal|floatformat:2 }}</span>
+        </div>
+        <div class="summary-row">
+            <span>VAT (18%):</span>
+            <span>TZS {{ sale.vat_amount|floatformat:2 }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Discount:</span>
+            <span>TZS {{ sale.discount|floatformat:2 }}</span>
+        </div>
+        <div class="summary-row total-row">
+            <span>TOTAL:</span>
+            <span>TZS {{ sale.total|floatformat:2 }}</span>
+        </div>
+        <div class="summary-row" style="margin-top: 5px;">
+            <span>Paid ({{ sale.status }}):</span>
+            <span>TZS {{ sale.amount_paid|floatformat:2 }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Change:</span>
+            <span>TZS {{ sale.change|floatformat:2 }}</span>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Thank you for shopping with us!</p>
+        <p>Powered by Obrigado POS</p>
+    </div>
+
+    <div class="no-print">
+        <button class="btn btn-print" onclick="window.print()">Print Receipt</button>
+        <a href="{% url 'sales_history' %}" class="btn btn-back">Back to Sales</a>
+    </div>
+
+</body>
+</html>

@@ -30,7 +30,11 @@ from sales.views import (
     pay_debt,
     supplier_list, 
     add_supplier, 
-    store_settings
+    store_settings,
+    custom_login,
+    custom_logout,
+    forgot_password,
+    view_receipt
 )
 
 urlpatterns = [
@@ -57,5 +61,9 @@ urlpatterns = [
     
     # Settings (Hii ilikuwa commented, sasa iko active)
     path('settings/', store_settings, name='store_settings'),
+    path('login/', custom_login, name='custom_login'),
+    path('logout/', custom_logout, name='custom_logout'),
+    path('forgot-password/', forgot_password, name='forgot_password'),
+    path('sales-history/receipt/<int:sale_id>/', view_receipt, name='view_receipt'),
 ]
 
