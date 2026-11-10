@@ -19,11 +19,11 @@
             </div>
             <ul class="nav-links">
                 <li><a href="#"><i class="fas fa-chart-line"></i> Dashboard</a></li>
-                <li class="active"><a href="#"><i class="fas fa-shopping-cart"></i> POS / Checkout</a></li>
+                <li class="active"><a href="{% url 'pos_home' %}"><i class="fas fa-shopping-cart"></i> POS / Checkout</a></li>
                 <li><a href="#"><i class="fas fa-box"></i> Products</a></li>
                 <li><a href="#"><i class="fas fa-users"></i> Customers</a></li>
                 <li><a href="#"><i class="fas fa-truck"></i> Suppliers</a></li>
-                <li><a href="#"><i class="fas fa-file-invoice"></i> Sales History</a></li>
+                <li><a href="{% url 'sales_history' %}"><i class="fas fa-file-invoice"></i> Sales History</a></li>
                 <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
             </ul>
             <div class="sidebar-footer">

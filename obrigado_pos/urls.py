@@ -16,10 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from sales.views import pos_view, process_checkout # <--- Ongeza process_checkout
+from sales.views import pos_view, process_checkout, sales_history
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', pos_view, name='pos_home'),
-    path('api/checkout/', process_checkout, name='process_checkout'), # <--- Ongeza hii
+    path('api/checkout/', process_checkout, name='process_checkout'),
+    path('sales-history/', sales_history, name='sales_history'),
 ]

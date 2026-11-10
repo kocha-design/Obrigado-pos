@@ -165,3 +165,13 @@ def process_checkout(request):
             return JsonResponse({'success': False, 'error': str(e)})
 
     return JsonResponse({'success': False, 'error': 'Invalid request method'})
+
+@login_required(login_url='/admin/login/')
+def sales_history(request):
+    # Vuta mauzo yote, yaliyopangwa kuanzia ya karibuni
+    sales = Sale.objects.all().order_by('-created_at')
+    
+    context = {
+        'sales': sales,
+    }
+    return render(request, 'sales_history.html', context)

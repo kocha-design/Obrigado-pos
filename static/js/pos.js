@@ -140,6 +140,7 @@ function submitSale() {
     .then(data => {
         if (data.success) {
             alert(`Sale Completed!\nReceipt: ${data.receipt_no}\nChange: TZS ${data.change.toLocaleString()}`);
+window.location.reload(); // Refresh ukurasa ili stock mpya ionekane
             cart = []; // Safisha cart
             renderCart();
             closeCheckoutModal();
