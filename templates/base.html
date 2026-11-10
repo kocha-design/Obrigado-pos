@@ -19,9 +19,9 @@
             </div>
 <ul class="nav-links">
     <!-- Dashboard -->
-    <li class="{% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
-        <a href="{% url 'dashboard_home' %}"><i class="fas fa-chart-line"></i> Dashboard</a>
-    </li>
+<li class="{% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+    <a href="{% url 'dashboard_home' %}"><i class="fas fa-chart-line"></i> Dashboard</a>
+</li>
     
     <!-- POS -->
     <li class="{% if request.resolver_match.url_name == 'pos_home' %}active{% endif %}">

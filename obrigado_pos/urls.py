@@ -34,12 +34,14 @@ from sales.views import (
     custom_login,
     custom_logout,
     forgot_password,
-    view_receipt
+    view_receipt,
+    landing_page
 )
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', dashboard, name='dashboard_home'), 
+   path('', landing_page, name='landing_page'), 
+    path('dashboard/', dashboard, name='dashboard_home'),
     path('pos/', pos_view, name='pos_home'),   
     path('api/checkout/', process_checkout, name='process_checkout'),
     path('sales-history/', sales_history, name='sales_history'),

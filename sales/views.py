@@ -274,22 +274,25 @@ def sales_history(request):
 # Dashboard View
 @login_required(login_url='/login/')
 def dashboard(request):
+    # Angalia kama tupo kwenye public schema
+    if connection.schema_name == 'public':
+        # Kama tupo public, mpeleke kwenye landing page
+        return redirect('landing_page')
+    
+    # Kama tupo kwenye duka, endelea na dashboard
     today = timezone.now().date()
-    # Vuta mauzo ya leo
     today_sales = Sale.objects.filter(created_at__date=today, status='completed')
     
     total_sales_today = today_sales.aggregate(Sum('total'))['total__sum'] or 0
     transactions_today = today_sales.count()
     
-    # --- HAPA NDIPO TATIZO LILIKUWA ---
-    # Tunatengeneza variable ya bidhaa zilizo na stock ndogo
     low_stock_products = Product.objects.filter(is_active=True, stock_qty__lte=F('low_stock_alert'))
     
     context = {
         'total_sales_today': total_sales_today,
         'transactions_today': transactions_today,
-        'low_stock_count': low_stock_products.count(),      # <--- Sasa inafanya kazi
-        'low_stock_products': low_stock_products[:5],       # Onyesha 5 tu
+        'low_stock_count': low_stock_products.count(),
+        'low_stock_products': low_stock_products[:5],
         'recent_sales': Sale.objects.all().order_by('-created_at')[:5],
     }
     return render(request, 'dashboard.html', context)
@@ -378,9 +381,15 @@ def pay_debt(request, customer_id):
 
 def custom_logout(request):
     logout(request)
-    return redirect('custom_login') # Tutatengeneza ukurasa huu wa login baadaye
+    if connection.schema_name == 'public':
+        return redirect('landing_page')
+    return redirect('custom_login')
 
 def custom_login(request):
+    # Angalia kama tupo kwenye public schema
+    if connection.schema_name == 'public':
+        return redirect('landing_page')
+    
     if request.user.is_authenticated:
         return redirect('dashboard_home')
         
@@ -412,3 +421,11 @@ def view_receipt(request, sale_id):
         'store': store,
     }
     return render(request, 'receipt.html', context)
+
+def landing_page(request):
+    # Angalia kama mtu yupo kwenye public schema
+    if connection.schema_name != 'public':
+        # Kama yupo kwenye duka, mpeleke kwenye login ya duka hilo
+        return redirect('custom_login')
+    
+    return render(request, 'landing_page.html')
