@@ -37,10 +37,10 @@
                         <span class="badge badge-success">In Stock</span>
                     {% endif %}
                 </td>
-                <td>
-                    <button class="btn-sm btn-view">Edit</button>
-                    <button class="btn-sm btn-danger" style="background: #DC3545; color: white;">Delete</button>
-                </td>
+            <td>
+    <a href="{% url 'edit_product' product.id %}" class="btn-sm btn-view" style="text-decoration: none; display: inline-block;">Edit</a>
+    <a href="{% url 'delete_product' product.id %}" class="btn-sm btn-danger" style="text-decoration: none; display: inline-block; background: #DC3545; color: white;">Delete</a>
+</td>
             </tr>
             {% empty %}
             <tr><td colspan="7" style="text-align: center; padding: 20px;">No products added yet.</td></tr>

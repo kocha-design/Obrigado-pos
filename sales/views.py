@@ -1,17 +1,19 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.db import connection
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.db import transaction
+from django.contrib import messages
+from django.utils import timezone
+from django.db.models import Sum, F
 import json
 import uuid
-from django.utils import timezone
-from django.db.models import Sum
+
 from .models import Sale, SaleItem, Customer
-from inventory.models import Product, Category
-from django.db import models
 from .forms import ProductForm
+from inventory.models import Product, Category
+
 
 @login_required(login_url='/admin/login/')
 def pos_view(request):
@@ -240,3 +242,28 @@ def add_product(request):
     # Kama tunataka kutumia Modal, tunarudisha form tu
     categories = Category.objects.all()
     return render(request, 'add_product.html', {'form': form, 'categories': categories})
+
+@login_required(login_url='/admin/login/')
+def edit_product(request, product_id):
+    product = Product.objects.get(id=product_id)
+    
+    if request.method == 'POST':
+        form = ProductForm(request.POST, instance=product)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Product updated successfully!")
+            return redirect('product_list')
+    else:
+        form = ProductForm(instance=product)
+    
+    return render(request, 'edit_product.html', {'form': form, 'product': product})
+
+@login_required(login_url='/admin/login/')
+def delete_product(request, product_id):
+    product = Product.objects.get(id=product_id)
+    if request.method == 'POST':
+        product.delete()
+        messages.success(request, "Product deleted successfully!")
+        return redirect('product_list')
+    
+    return render(request, 'delete_product.html', {'product': product})
