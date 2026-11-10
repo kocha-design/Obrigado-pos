@@ -13,7 +13,24 @@ import uuid
 from .models import Sale, SaleItem, Customer
 from .forms import ProductForm
 from inventory.models import Product, Category
+from .forms import CustomerForm
 
+@login_required(login_url='/admin/login/')
+def customer_list(request):
+    customers = Customer.objects.all().order_by('name')
+    return render(request, 'customer_list.html', {'customers': customers})
+
+@login_required(login_url='/admin/login/')
+def add_customer(request):
+    if request.method == 'POST':
+        form = CustomerForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Customer added successfully!")
+            return redirect('customer_list')
+    else:
+        form = CustomerForm()
+    return render(request, 'add_customer.html', {'form': form})
 
 @login_required(login_url='/admin/login/')
 def pos_view(request):

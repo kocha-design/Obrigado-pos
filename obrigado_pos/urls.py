@@ -26,7 +26,9 @@ from sales.views import (
     product_list, 
     add_product, 
     edit_product, 
-    delete_product
+    delete_product,
+    customer_list,    # <--- Ongeza hii
+    add_customer      # <--- Ongeza hii
 )
 
 urlpatterns = [
@@ -39,4 +41,6 @@ urlpatterns = [
     path('products/add/', add_product, name='add_product'),
     path('products/edit/<int:product_id>/', edit_product, name='edit_product'),
     path('products/delete/<int:product_id>/', delete_product, name='delete_product'),
+    path('customers/', customer_list, name='customer_list'), # <--- Hii
+    path('customers/add/', add_customer, name='add_customer')
 ]

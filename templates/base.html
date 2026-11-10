@@ -39,7 +39,9 @@
     </li>
     
     <!-- Nyinginezo (bado hazijafanywa) -->
-    <li><a href="#"><i class="fas fa-users"></i> Customers</a></li>
+<li class="{% if request.resolver_match.url_name == 'customer_list' %}active{% endif %}">
+    <a href="{% url 'customer_list' %}"><i class="fas fa-users"></i> Customers</a>
+</li>
     <li><a href="#"><i class="fas fa-truck"></i> Suppliers</a></li>
     <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
 </ul>

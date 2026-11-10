@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Customers - Obrigado POS{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <h2>Customers</h2>
+    <a href="{% url 'add_customer' %}" class="btn-primary" style="text-decoration: none;">+ Add Customer</a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Credit Limit</th>
+                <th>Outstanding Balance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td><strong>{{ customer.name }}</strong></td>
+                <td>{{ customer.phone|default:"-" }}</td>
+                <td>{{ customer.email|default:"-" }}</td>
+                <td>TZS {{ customer.credit_limit|floatformat:2 }}</td>
+                <td>
+                    {% if customer.outstanding_balance > 0 %}
+                        <span class="badge badge-danger">TZS {{ customer.outstanding_balance|floatformat:2 }}</span>
+                    {% else %}
+                        <span class="badge badge-success">TZS 0.00</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align: center; padding: 20px;">No customers added yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
