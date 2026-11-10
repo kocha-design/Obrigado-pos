@@ -93,3 +93,75 @@ def process_checkout(request):
             return JsonResponse({'success': False, 'error': str(e)})
 
     return JsonResponse({'success': False, 'error': 'Invalid request method'})
+
+@login_required(login_url='/admin/login/')
+@csrf_exempt # Kwa majaribio. Kwenye production tutaweka ulinzi wa CSRF
+def process_checkout(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            cart_items = data.get('cart', [])
+            amount_paid = float(data.get('amount_paid', 0))
+            
+            if not cart_items:
+                return JsonResponse({'success': False, 'error': 'Cart is empty'})
+
+            with transaction.atomic():
+                subtotal = 0
+                # 1. Hesabu Subtotal na hakikisha stock ipo
+                for item in cart_items:
+                    product = Product.objects.get(id=item['id'])
+                    if product.stock_qty < item['qty']:
+                        return JsonResponse({'success': False, 'error': f'Not enough stock for {product.name}'})
+                    
+                    subtotal += float(product.selling_price) * item['qty']
+
+                vat_amount = subtotal * 0.18 # VAT 18%
+                total = subtotal + vat_amount
+                
+                if amount_paid < total:
+                    return JsonResponse({'success': False, 'error': 'Amount paid is less than total'})
+
+                change = amount_paid - total
+                
+                # 2. Unda Sale
+                receipt_no = f"RCPT-{uuid.uuid4().hex[:8].upper()}"
+                sale = Sale.objects.create(
+                    receipt_no=receipt_no,
+                    cashier=request.user,
+                    subtotal=subtotal,
+                    vat_amount=vat_amount,
+                    total=total,
+                    amount_paid=amount_paid,
+                    change=change,
+                    status='completed'
+                )
+
+                # 3. Unda SaleItems na Punguza Stock
+                for item in cart_items:
+                    product = Product.objects.get(id=item['id'])
+                    
+                    SaleItem.objects.create(
+                        sale=sale,
+                        product=product,
+                        qty=item['qty'],
+                        unit_price=product.selling_price,
+                        line_total=float(product.selling_price) * item['qty']
+                    )
+                    
+                    # Punguza stock
+                    product.stock_qty -= item['qty']
+                    product.save()
+
+            # Rudisha majibu kwa JavaScript
+            return JsonResponse({
+                'success': True, 
+                'receipt_no': receipt_no,
+                'change': change,
+                'total': total
+            })
+
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)})
+
+    return JsonResponse({'success': False, 'error': 'Invalid request method'})
