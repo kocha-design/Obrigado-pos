@@ -14,7 +14,42 @@ from .models import Sale, SaleItem, Customer
 from .forms import ProductForm
 from inventory.models import Product, Category
 from .forms import CustomerForm
+from .forms import SupplierForm
+from inventory.models import Supplier
+from inventory.models import StoreSettings
 
+@login_required(login_url='/admin/login/')
+def store_settings(request):
+    # Tunachukua settings ya kwanza (kwa kuwa ni duka moja)
+    settings, created = StoreSettings.objects.get_or_create(id=1)
+    
+    if request.method == 'POST':
+        settings.store_name = request.POST.get('store_name')
+        settings.tin_number = request.POST.get('tin_number')
+        settings.address = request.POST.get('address')
+        settings.phone = request.POST.get('phone')
+        settings.vat_rate = request.POST.get('vat_rate')
+        settings.save()
+        messages.success(request, "Settings updated successfully!")
+        return redirect('store_settings')
+        
+    return render(request, 'settings.html', {'settings': settings})
+@login_required(login_url='/admin/login/')
+def supplier_list(request):
+    suppliers = Supplier.objects.all().order_by('name')
+    return render(request, 'supplier_list.html', {'suppliers': suppliers})
+
+@login_required(login_url='/admin/login/')
+def add_supplier(request):
+    if request.method == 'POST':
+        form = SupplierForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Supplier added successfully!")
+            return redirect('supplier_list')
+    else:
+        form = SupplierForm()
+    return render(request, 'add_supplier.html', {'form': form})
 @login_required(login_url='/admin/login/')
 def customer_list(request):
     customers = Customer.objects.all().order_by('name')

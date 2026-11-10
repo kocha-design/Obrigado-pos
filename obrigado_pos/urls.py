@@ -16,8 +16,6 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from django.contrib import admin
-from django.urls import path
 from sales.views import (
     pos_view, 
     process_checkout, 
@@ -27,9 +25,12 @@ from sales.views import (
     add_product, 
     edit_product, 
     delete_product,
-    customer_list,    # <--- Ongeza hii
-    add_customer,     # <--- Ongeza hii
-    pay_debt
+    customer_list,    
+    add_customer,     
+    pay_debt,
+    supplier_list, 
+    add_supplier, 
+    store_settings
 )
 
 urlpatterns = [
@@ -38,11 +39,23 @@ urlpatterns = [
     path('pos/', pos_view, name='pos_home'),   
     path('api/checkout/', process_checkout, name='process_checkout'),
     path('sales-history/', sales_history, name='sales_history'),
+    
+    # Products
     path('products/', product_list, name='product_list'),
     path('products/add/', add_product, name='add_product'),
     path('products/edit/<int:product_id>/', edit_product, name='edit_product'),
     path('products/delete/<int:product_id>/', delete_product, name='delete_product'),
-    path('customers/', customer_list, name='customer_list'), # <--- Hii
-    path('customers/add/', add_customer, name='add_customer')
-   
+    
+    # Customers
+    path('customers/', customer_list, name='customer_list'), 
+    path('customers/add/', add_customer, name='add_customer'),
+    path('customers/pay-debt/<int:customer_id>/', pay_debt, name='pay_debt'),
+    
+    # Suppliers (Hizi zilikuwa commented, sasa ziko active)
+    path('suppliers/', supplier_list, name='supplier_list'),
+    path('suppliers/add/', add_supplier, name='add_supplier'),
+    
+    # Settings (Hii ilikuwa commented, sasa iko active)
+    path('settings/', store_settings, name='store_settings'),
 ]
+

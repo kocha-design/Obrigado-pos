@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Add Supplier - Obrigado POS{% endblock %}
+{% block content %}
+<div class="page-header"><h2>Add New Supplier</h2></div>
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="submit" class="btn-primary" style="flex: 1;">Save Supplier</button>
+            <a href="{% url 'supplier_list' %}" class="btn-cancel" style="flex: 1; text-align: center; padding: 10px; background: #eee; border-radius: 8px; text-decoration: none; color: #333;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
