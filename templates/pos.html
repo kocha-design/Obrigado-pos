@@ -15,27 +15,17 @@
             <button>Snacks</button>
             <button>Groceries</button>
         </div>
-        <div class="product-grid">
-            <!-- Product Card 1 -->
-            <div class="product-card">
-                <div class="product-img">🥤</div>
-                <h4>Coca Cola 1L</h4>
-                <p>TZS 1,500</p>
-            </div>
-            <!-- Product Card 2 -->
-            <div class="product-card">
-                <div class="product-img">🍞</div>
-                <h4>Bread</h4>
-                <p>TZS 1,000</p>
-            </div>
-            <!-- Product Card 3 -->
-            <div class="product-card">
-                <div class="product-img">🧴</div>
-                <h4>Milk 1L</h4>
-                <p>TZS 3,000</p>
-            </div>
-        </div>
+<div class="product-grid">
+    {% for product in products %}
+    <div class="product-card" onclick="addToCart('{{ product.id }}', '{{ product.name }}', {{ product.selling_price }})">
+        <div class="product-img">📦</div> <!-- Unaweza kubadilisha na picha baadaye -->
+        <h4>{{ product.name }}</h4>
+        <p>TZS {{ product.selling_price }}</p>
     </div>
+    {% empty %}
+    <p>No products found. Please add products in the admin panel.</p>
+    {% endfor %}
+</div>
 
     <!-- Cart (Kulia) -->
     <div class="cart-section">
@@ -93,4 +83,7 @@
         </div>
     </div>
 </div>
+
+{% load static %}
+<script src="{% static 'js/pos.js' %}"></script>
 {% endblock %}

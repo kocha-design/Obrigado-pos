@@ -16,9 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from django.views.generic import TemplateView
+from sales.views import pos_view  # <--- Vuta view yetu mpya
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', TemplateView.as_view(template_name='pos.html'), name='pos_home'), # Ukurasa wa POS
+    path('', pos_view, name='pos_home'), # <--- Tumia pos_view badala ya TemplateView
 ]
