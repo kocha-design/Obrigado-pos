@@ -51,6 +51,8 @@ TENANT_APPS = [
      'django.contrib.admin', 
     'django.contrib.contenttypes',
     'django.contrib.auth',
+    'inventory',
+    'sales',
 ]
 
 INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]

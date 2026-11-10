@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}POS Checkout - Obrigado POS{% endblock %}
+
+{% block content %}
+<div class="pos-layout">
+    <!-- Bidhaa (Kushoto) -->
+    <div class="products-section">
+        <div class="search-bar">
+            <input type="text" placeholder="Search products... (Barcode supported)">
+        </div>
+        <div class="category-filters">
+            <button class="active">All</button>
+            <button>Drinks</button>
+            <button>Snacks</button>
+            <button>Groceries</button>
+        </div>
+        <div class="product-grid">
+            <!-- Product Card 1 -->
+            <div class="product-card">
+                <div class="product-img">🥤</div>
+                <h4>Coca Cola 1L</h4>
+                <p>TZS 1,500</p>
+            </div>
+            <!-- Product Card 2 -->
+            <div class="product-card">
+                <div class="product-img">🍞</div>
+                <h4>Bread</h4>
+                <p>TZS 1,000</p>
+            </div>
+            <!-- Product Card 3 -->
+            <div class="product-card">
+                <div class="product-img">🧴</div>
+                <h4>Milk 1L</h4>
+                <p>TZS 3,000</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart (Kulia) -->
+    <div class="cart-section">
+        <div class="cart-header">
+            <h3>Cart (3)</h3>
+            <button class="btn-clear">Clear</button>
+        </div>
+        <div class="cart-items">
+            <!-- Item 1 -->
+            <div class="cart-item">
+                <div class="item-info">
+                    <h4>Coca Cola 1L</h4>
+                    <p>TZS 1,500</p>
+                </div>
+                <div class="item-qty">
+                    <button>-</button>
+                    <span>1</span>
+                    <button>+</button>
+                </div>
+                <div class="item-total">TZS 1,500</div>
+            </div>
+            <!-- Item 2 -->
+            <div class="cart-item">
+                <div class="item-info">
+                    <h4>Bread</h4>
+                    <p>TZS 1,000</p>
+                </div>
+                <div class="item-qty">
+                    <button>-</button>
+                    <span>2</span>
+                    <button>+</button>
+                </div>
+                <div class="item-total">TZS 2,000</div>
+            </div>
+        </div>
+        
+        <div class="cart-summary">
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>TZS 3,500</span>
+            </div>
+            <div class="summary-row">
+                <span>VAT (18%)</span>
+                <span>TZS 630</span>
+            </div>
+            <div class="summary-row">
+                <span>Discount</span>
+                <span>TZS 0</span>
+            </div>
+            <div class="summary-row total-row">
+                <span>TOTAL</span>
+                <span>TZS 4,130</span>
+            </div>
+            <button class="btn-checkout">Checkout</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

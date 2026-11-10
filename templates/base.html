@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Obrigado POS{% endblock %}</title>
+    {% load static %}
+    <!-- Font Awesome kwa ajili ya icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Obrigado POS</h2>
+                <p>Smart POS, Real Services</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+                <li class="active"><a href="#"><i class="fas fa-shopping-cart"></i> POS / Checkout</a></li>
+                <li><a href="#"><i class="fas fa-box"></i> Products</a></li>
+                <li><a href="#"><i class="fas fa-users"></i> Customers</a></li>
+                <li><a href="#"><i class="fas fa-truck"></i> Suppliers</a></li>
+                <li><a href="#"><i class="fas fa-file-invoice"></i> Sales History</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="store-info">
+                    <h3>Duka La Familia</h3>
+                </div>
+                <div class="user-info">
+                    <span>John Mrema (Cashier)</span>
+                </div>
+            </header>
+
+            <!-- Content Block -->
+            <div class="content-wrapper">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>
