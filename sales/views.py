@@ -20,6 +20,11 @@ from inventory.models import StoreSettings
 from django.contrib.auth import authenticate, login
 from customers.models import PasswordResetRequest
 from django.db import connection
+from .forms import TenantSignupForm
+from customers.models import Client, Domain
+from django.db import transaction
+import uuid
+from datetime import timedelta
 
 def forgot_password(request):
     tenant_name = connection.tenant.name # Inapata jina la duka (mfano: Duka La Familia)
@@ -429,3 +434,61 @@ def landing_page(request):
         return redirect('custom_login')
     
     return render(request, 'landing_page.html')
+
+def tenant_signup(request):
+    if connection.schema_name != 'public':
+        return redirect('custom_login')
+        
+    if request.method == 'POST':
+        form = TenantSignupForm(request.POST)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    # 1. Unda Tenant (Duka Jipya)
+                    subdomain = form.cleaned_data['subdomain']
+                    store_name = form.cleaned_data['store_name']
+                    
+                    # Hesabu tarehe ya mwisho wa trial (Siku 5 kuanzia leo)
+                    trial_end_date = timezone.now().date() + timedelta(days=5)
+                    
+                    tenant = Client(
+                        schema_name=subdomain,
+                        name=store_name,
+                        paid_until=trial_end_date,  # <--- Siku 5 za majaribio
+                        on_trial=True
+                    )
+                    tenant.save()
+                    
+                    # 2. Unganisha Domain (Subdomain)
+                    domain = Domain(
+                        domain=f"{subdomain}.localhost",  # Badilisha kuwa .obrigadopos.com kwenye production
+                        tenant=tenant,
+                        is_primary=True
+                    )
+                    domain.save()
+                    
+                    # 3. Unda Admin (Superuser) wa Duka
+                    # Tunatengeneza user kwenye schema ya duka
+                    from django.db import connection
+                    old_tenant = connection.tenant
+                    connection.set_tenant(tenant)
+                    
+                    from django.contrib.auth.models import User
+                    user = User.objects.create_superuser(
+                        username=form.cleaned_data['owner_name'].lower().replace(" ", ""),
+                        email=form.cleaned_data['email'],
+                        password=form.cleaned_data['password']
+                    )
+                    
+                    # Rudisha connection kwenye public schema
+                    connection.set_tenant(old_tenant)
+                    
+                messages.success(request, "Your store has been created! Please login to continue.")
+                return redirect(f'http://{subdomain}.localhost:8000/login/')
+                
+            except Exception as e:
+                messages.error(request, f"Error creating store: {str(e)}")
+    else:
+        form = TenantSignupForm()
+        
+    return render(request, 'signup.html', {'form': form})

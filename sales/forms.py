@@ -2,7 +2,51 @@ from django import forms
 from inventory.models import Product
 from .models import Customer
 from inventory.models import Supplier
+from customers.models import Client, Domain
+from django.core.validators import RegexValidator
 
+class TenantSignupForm(forms.Form):
+    store_name = forms.CharField(
+        max_length=150, 
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Duka La Familia'})
+    )
+    subdomain = forms.CharField(
+        max_length=50, 
+        validators=[RegexValidator(r'^[a-z0-9-]+$', 'Enter a valid subdomain (lowercase letters, numbers, and hyphens only).')],
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. dukalafamilia'})
+    )
+    owner_name = forms.CharField(
+        max_length=150, 
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Your Full Name'})
+    )
+    phone = forms.CharField(
+        max_length=20, 
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. 0712345678'})
+    )
+    email = forms.EmailField(
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'you@example.com'})
+    )
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Create a strong password'})
+    )
+    confirm_password = forms.CharField(
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Confirm your password'})
+    )
+
+    def clean_subdomain(self):
+        subdomain = self.cleaned_data['subdomain'].lower()
+        if Client.objects.filter(schema_name=subdomain).exists():
+            raise forms.ValidationError("This subdomain is already taken.")
+        return subdomain
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get('password')
+        confirm_password = cleaned_data.get('confirm_password')
+        if password and confirm_password and password != confirm_password:
+            raise forms.ValidationError("Passwords do not match.")
+        return cleaned_data
+    
 class SupplierForm(forms.ModelForm):
     class Meta:
         model = Supplier

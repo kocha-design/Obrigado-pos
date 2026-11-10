@@ -35,7 +35,8 @@ from sales.views import (
     custom_logout,
     forgot_password,
     view_receipt,
-    landing_page
+    landing_page,
+    tenant_signup
 )
 
 urlpatterns = [
@@ -67,5 +68,6 @@ urlpatterns = [
     path('logout/', custom_logout, name='custom_logout'),
     path('forgot-password/', forgot_password, name='forgot_password'),
     path('sales-history/receipt/<int:sale_id>/', view_receipt, name='view_receipt'),
+    path('signup/', tenant_signup, name='tenant_signup'),
 ]
 
