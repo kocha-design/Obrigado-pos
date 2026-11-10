@@ -6,7 +6,7 @@
 {% block content %}
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
     <h2>Products / Inventory</h2>
-    <button class="btn-primary">+ Add Product</button>
+    <a href="{% url 'add_product' %}" class="btn-primary" style="text-decoration: none;">+ Add Product</a>
 </div>
 
 <div class="card">

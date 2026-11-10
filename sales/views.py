@@ -11,6 +11,7 @@ from django.db.models import Sum
 from .models import Sale, SaleItem, Customer
 from inventory.models import Product, Category
 from django.db import models
+from .forms import ProductForm
 
 @login_required(login_url='/admin/login/')
 def pos_view(request):
@@ -224,3 +225,18 @@ def product_list(request):
         'categories': categories,
     }
     return render(request, 'products.html', context)
+
+@login_required(login_url='/admin/login/')
+def add_product(request):
+    if request.method == 'POST':
+        form = ProductForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Product added successfully!")
+            return redirect('product_list')
+    else:
+        form = ProductForm()
+    
+    # Kama tunataka kutumia Modal, tunarudisha form tu
+    categories = Category.objects.all()
+    return render(request, 'add_product.html', {'form': form, 'categories': categories})

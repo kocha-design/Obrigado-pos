@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from sales.views import pos_view, process_checkout, sales_history, dashboard, product_list
+from sales.views import pos_view, process_checkout, sales_history, dashboard, product_list, add_product
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -31,4 +31,5 @@ urlpatterns = [
     path('api/checkout/', process_checkout, name='process_checkout'),
     path('sales-history/', sales_history, name='sales_history'),
     path('products/', product_list, name='product_list'),
+     path('products/add/', add_product, name='add_product'),
 ]
