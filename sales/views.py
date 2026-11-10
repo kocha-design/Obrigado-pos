@@ -1,13 +1,22 @@
 from django.shortcuts import render
 from django.db import connection
-from django.contrib.auth.decorators import login_required # <--- Ongeza hii
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.db import transaction
+import json
+import uuid
+
+from .models import Sale, SaleItem, Customer
 from inventory.models import Product, Category
 
-@login_required(login_url='/admin/login/') # <--- Ongeza hii
+@login_required(login_url='/admin/login/')
 def pos_view(request):
+    # Angalia kama tupo kwenye public schema
     if connection.schema_name == 'public':
         return render(request, 'public_home.html') 
     
+    # Kama tupo kwenye duka (tenant), vuta bidhaa
     products = Product.objects.filter(is_active=True)
     categories = Category.objects.all()
     
@@ -16,3 +25,71 @@ def pos_view(request):
         'categories': categories,
     }
     return render(request, 'pos.html', context)
+
+
+@login_required(login_url='/admin/login/')
+@csrf_exempt 
+def process_checkout(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            cart_items = data.get('cart', [])
+            amount_paid = float(data.get('amount_paid', 0))
+            
+            if not cart_items:
+                return JsonResponse({'success': False, 'error': 'Cart is empty'})
+
+            with transaction.atomic():
+                subtotal = 0
+                for item in cart_items:
+                    product = Product.objects.get(id=item['id'])
+                    if product.stock_qty < item['qty']:
+                        return JsonResponse({'success': False, 'error': f'Not enough stock for {product.name}'})
+                    
+                    subtotal += float(product.selling_price) * item['qty']
+
+                vat_amount = subtotal * 0.18
+                total = subtotal + vat_amount
+                
+                if amount_paid < total:
+                    return JsonResponse({'success': False, 'error': 'Amount paid is less than total'})
+
+                change = amount_paid - total
+                
+                receipt_no = f"RCPT-{uuid.uuid4().hex[:8].upper()}"
+                sale = Sale.objects.create(
+                    receipt_no=receipt_no,
+                    cashier=request.user,
+                    subtotal=subtotal,
+                    vat_amount=vat_amount,
+                    total=total,
+                    amount_paid=amount_paid,
+                    change=change,
+                    status='completed'
+                )
+
+                for item in cart_items:
+                    product = Product.objects.get(id=item['id'])
+                    
+                    SaleItem.objects.create(
+                        sale=sale,
+                        product=product,
+                        qty=item['qty'],
+                        unit_price=product.selling_price,
+                        line_total=float(product.selling_price) * item['qty']
+                    )
+                    
+                    product.stock_qty -= item['qty']
+                    product.save()
+
+            return JsonResponse({
+                'success': True, 
+                'receipt_no': receipt_no,
+                'change': change,
+                'total': total
+            })
+
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)})
+
+    return JsonResponse({'success': False, 'error': 'Invalid request method'})

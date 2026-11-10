@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}POS Checkout - Obrigado POS{% endblock %}
 
@@ -15,61 +16,39 @@
             <button>Snacks</button>
             <button>Groceries</button>
         </div>
-<div class="product-grid">
-    {% for product in products %}
-    <div class="product-card" onclick="addToCart('{{ product.id }}', '{{ product.name }}', {{ product.selling_price }})">
-        <div class="product-img">📦</div> <!-- Unaweza kubadilisha na picha baadaye -->
-        <h4>{{ product.name }}</h4>
-        <p>TZS {{ product.selling_price }}</p>
-    </div>
-    {% empty %}
-    <p>No products found. Please add products in the admin panel.</p>
-    {% endfor %}
-</div>
+        
+        <div class="product-grid">
+            {% for product in products %}
+            <div class="product-card" onclick="addToCart('{{ product.id }}', '{{ product.name }}', {{ product.selling_price }})">
+                <div class="product-img">📦</div>
+                <h4>{{ product.name }}</h4>
+                <p>TZS {{ product.selling_price }}</p>
+            </div>
+            {% empty %}
+            <p>No products found. Please add products in the admin panel.</p>
+            {% endfor %}
+        </div>
+    </div> <!-- <--- HAPA: Umefunga products-section vizuri -->
 
     <!-- Cart (Kulia) -->
     <div class="cart-section">
         <div class="cart-header">
-            <h3>Cart (3)</h3>
-            <button class="btn-clear">Clear</button>
+            <h3>Cart (0)</h3>
+            <button class="btn-clear" onclick="clearCart()">Clear</button>
         </div>
         <div class="cart-items">
-            <!-- Item 1 -->
-            <div class="cart-item">
-                <div class="item-info">
-                    <h4>Coca Cola 1L</h4>
-                    <p>TZS 1,500</p>
-                </div>
-                <div class="item-qty">
-                    <button>-</button>
-                    <span>1</span>
-                    <button>+</button>
-                </div>
-                <div class="item-total">TZS 1,500</div>
-            </div>
-            <!-- Item 2 -->
-            <div class="cart-item">
-                <div class="item-info">
-                    <h4>Bread</h4>
-                    <p>TZS 1,000</p>
-                </div>
-                <div class="item-qty">
-                    <button>-</button>
-                    <span>2</span>
-                    <button>+</button>
-                </div>
-                <div class="item-total">TZS 2,000</div>
-            </div>
+            <!-- Hapa JavaScript itaweka bidhaa (Dynamic) -->
+            <p class="empty-cart-msg">Cart is empty</p>
         </div>
         
         <div class="cart-summary">
             <div class="summary-row">
                 <span>Subtotal</span>
-                <span>TZS 3,500</span>
+                <span>TZS 0</span>
             </div>
             <div class="summary-row">
                 <span>VAT (18%)</span>
-                <span>TZS 630</span>
+                <span>TZS 0</span>
             </div>
             <div class="summary-row">
                 <span>Discount</span>
@@ -77,13 +56,36 @@
             </div>
             <div class="summary-row total-row">
                 <span>TOTAL</span>
-                <span>TZS 4,130</span>
+                <span>TZS 0</span>
             </div>
             <button class="btn-checkout">Checkout</button>
+        </div>
+    </div> <!-- <--- HAPA: Umefunga cart-section vizuri -->
+</div> <!-- <--- HAPA: Umefunga pos-layout vizuri -->
+
+<!-- Checkout Modal (Hii sasa ipo ndani ya block content) -->
+<div id="checkoutModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <h2>Complete Payment</h2>
+        <div class="modal-body">
+            <div class="payment-summary">
+                <p>Total Amount: <strong id="modalTotalAmount">TZS 0</strong></p>
+            </div>
+            
+            <label for="amountPaidInput">Amount Paid (Cash):</label>
+            <input type="number" id="amountPaidInput" class="form-control" placeholder="Enter amount..." oninput="calculateChange()">
+            
+            <div class="change-display">
+                <p>Change: <strong id="modalChange">TZS 0</strong></p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeCheckoutModal()">Cancel</button>
+            <button class="btn-complete" id="btnCompleteSale" onclick="submitSale()">Complete Sale</button>
         </div>
     </div>
 </div>
 
-{% load static %}
+<!-- JavaScript yetu -->
 <script src="{% static 'js/pos.js' %}"></script>
-{% endblock %}
+{% endblock %} <!-- <--- HAPA: Mwisho wa block content -->

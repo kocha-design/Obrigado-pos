@@ -67,7 +67,7 @@ function renderCart() {
             <span>TOTAL</span>
             <span>TZS ${total.toLocaleString()}</span>
         </div>
-        <button class="btn-checkout">Checkout</button>
+        <button class="btn-checkout" onclick="openCheckoutModal(${total})">Checkout</button>
     `;
 
     // Update idadi ya vitu kwenye kichwa cha cart
@@ -84,4 +84,88 @@ function updateQty(id, change) {
         }
     }
     renderCart();
+}
+
+// --- MODAL LOGIC ---
+let currentTotal = 0;
+
+function openCheckoutModal(total) {
+    if (cart.length === 0) return;
+    currentTotal = total;
+    document.getElementById('modalTotalAmount').innerText = `TZS ${total.toLocaleString()}`;
+    document.getElementById('amountPaidInput').value = '';
+    document.getElementById('modalChange').innerText = `TZS 0`;
+    document.getElementById('checkoutModal').style.display = 'flex';
+}
+
+function closeCheckoutModal() {
+    document.getElementById('checkoutModal').style.display = 'none';
+}
+
+function calculateChange() {
+    let amountPaid = parseFloat(document.getElementById('amountPaidInput').value) || 0;
+    let change = amountPaid - currentTotal;
+    
+    let changeElement = document.getElementById('modalChange');
+    if (change >= 0) {
+        changeElement.innerText = `TZS ${change.toLocaleString()}`;
+        changeElement.style.color = '#28A745'; // Green
+    } else {
+        changeElement.innerText = `TZS ${change.toLocaleString()}`;
+        changeElement.style.color = '#DC3545'; // Red
+    }
+}
+
+function submitSale() {
+    let amountPaid = parseFloat(document.getElementById('amountPaidInput').value) || 0;
+    
+    if (amountPaid < currentTotal) {
+        alert("Amount paid is less than total!");
+        return;
+    }
+
+    // Tuma data kwenda Django
+    fetch('/api/checkout/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken') // Tutaunda hii function chini
+        },
+        body: JSON.stringify({
+            cart: cart,
+            amount_paid: amountPaid
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(`Sale Completed!\nReceipt: ${data.receipt_no}\nChange: TZS ${data.change.toLocaleString()}`);
+            cart = []; // Safisha cart
+            renderCart();
+            closeCheckoutModal();
+            // TODO: Print Receipt
+        } else {
+            alert("Error: " + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert("An error occurred. Please try again.");
+    });
+}
+
+// Helper function kupata CSRF token kutoka kwenye cookies
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
 }

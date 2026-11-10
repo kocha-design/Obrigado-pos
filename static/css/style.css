@@ -61,3 +61,34 @@ body { background-color: var(--bg-light); color: var(--text-dark); }
 .total-row { font-size: 18px; font-weight: bold; color: var(--primary-navy); margin-top: 10px; }
 .btn-checkout { width: 100%; padding: 15px; background: var(--secondary-blue); color: var(--white); border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; }
 .btn-checkout:hover { background: #146bce; }
+
+/* Modal Styles */
+.modal {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+.modal-content {
+    background: var(--white);
+    padding: 30px;
+    border-radius: 8px;
+    width: 400px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.modal-content h2 { color: var(--primary-navy); margin-bottom: 20px; text-align: center; }
+.payment-summary p { font-size: 18px; margin-bottom: 20px; text-align: center; }
+.payment-summary strong { color: var(--secondary-blue); font-size: 24px; }
+.form-control {
+    width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;
+    font-size: 16px; margin-bottom: 15px;
+}
+.change-display p { font-size: 18px; text-align: center; font-weight: bold; margin-bottom: 20px; }
+.change-display strong { color: var(--success); }
+.modal-footer { display: flex; justify-content: space-between; gap: 10px; }
+.btn-cancel { flex: 1; padding: 12px; background: #eee; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+.btn-complete { flex: 1; padding: 12px; background: var(--success); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+.btn-complete:hover { background: #218838; }

@@ -16,9 +16,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from sales.views import pos_view  # <--- Vuta view yetu mpya
+from sales.views import pos_view, process_checkout # <--- Ongeza process_checkout
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', pos_view, name='pos_home'), # <--- Tumia pos_view badala ya TemplateView
+    path('', pos_view, name='pos_home'),
+    path('api/checkout/', process_checkout, name='process_checkout'), # <--- Ongeza hii
 ]
