@@ -60,18 +60,13 @@
     </div>
 
     <!-- Low Stock Alerts -->
-    <div class="card">
-        <h3>Low Stock Alerts</h3>
-        <ul class="alert-list">
-            {% for product in low_stock_products %}
-            <li>
-                <span>{{ product.name }}</span>
-                <span class="badge badge-danger">{{ product.stock_qty }} left</span>
-            </li>
-            {% empty %}
-            <li>All products are well stocked.</li>
-            {% endfor %}
-        </ul>
+<div class="stat-card">
+    <div class="stat-icon" style="background: var(--danger-bg); color: var(--danger);"><i class="fas fa-exclamation-triangle"></i></div>
+    <div class="stat-details">
+        <h3>{{ low_stock_count }}</h3>
+        <p>Low Stock Items</p>
+    </div>
+</div>
     </div>
 </div>
 {% endblock %}

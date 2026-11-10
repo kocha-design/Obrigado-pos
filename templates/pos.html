@@ -8,21 +8,21 @@
     <!-- Bidhaa (Kushoto) -->
     <div class="products-section">
         <div class="search-bar">
-            <input type="text" placeholder="Search products... (Barcode supported)">
+            <input type="text" id="productSearch" placeholder="Search products... (Barcode supported)" onkeyup="filterProducts()">
         </div>
         <div class="category-filters">
-            <button class="active">All</button>
-            <button>Drinks</button>
-            <button>Snacks</button>
-            <button>Groceries</button>
+            <button class="active" onclick="filterCategory('All', this)">All</button>
+            {% for category in categories %}
+            <button onclick="filterCategory('{{ category.name }}', this)">{{ category.name }}</button>
+            {% endfor %}
         </div>
         
-        <div class="product-grid">
+        <div class="product-grid" id="productGrid">
             {% for product in products %}
-            <div class="product-card" onclick="addToCart('{{ product.id }}', '{{ product.name }}', {{ product.selling_price }})">
+            <div class="product-card" data-name="{{ product.name|lower }}" data-category="{{ product.category.name|default:'Uncategorized' }}" onclick="addToCart('{{ product.id }}', '{{ product.name }}', {{ product.selling_price }})">
                 <div class="product-img">📦</div>
                 <h4>{{ product.name }}</h4>
-                <p>TZS {{ product.selling_price }}</p>
+                <p>TZS {{ product.selling_price|floatformat:0 }}</p>
             </div>
             {% empty %}
             <p>No products found. Please add products in the admin panel.</p>
@@ -33,56 +33,45 @@
     <!-- Cart (Kulia) -->
     <div class="cart-section">
         <div class="cart-header">
-            <h3>Cart (0)</h3>
+            <h3>Cart (<span id="cartCount">0</span>)</h3>
             <button class="btn-clear" onclick="clearCart()">Clear</button>
         </div>
-        <div class="cart-items">
-            <!-- Hapa JavaScript itaweka bidhaa (Dynamic) -->
+        
+        <div class="cart-items" id="cartItems">
             <p class="empty-cart-msg">Cart is empty</p>
         </div>
         
-        <!-- Customer & Payment Type Selection (MPYA) -->
-        <div class="cart-summary" style="border-top: none; padding-top: 0;">
+        <!-- Customer & Payment Selection -->
+        <div class="cart-summary" style="border-top: none; padding-top: 0; margin-bottom: 10px;">
             <div class="form-group" style="margin-bottom: 10px;">
-                <label style="font-size: 13px; font-weight: bold;">Customer (Optional)</label>
-                <select id="customerSelect" class="form-control" style="padding: 8px; width: 100%; border: 1px solid #ddd; border-radius: 4px;">
+                <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Customer</label>
+                <select id="customerSelect" class="form-control" style="padding: 10px; font-size: 13px;">
                     <option value="">-- Walk-in Customer --</option>
                     {% for customer in customers %}
-                    <option value="{{ customer.id }}">{{ customer.name }} (Debt: TZS {{ customer.outstanding_balance }})</option>
+                    <option value="{{ customer.id }}">{{ customer.name }} (Debt: TZS {{ customer.outstanding_balance|floatformat:0 }})</option>
                     {% endfor %}
                 </select>
             </div>
             
-            <div class="form-group" style="margin-bottom: 15px;">
-                <label style="font-size: 13px; font-weight: bold;">Payment Type</label>
-                <div style="display: flex; gap: 15px; margin-top: 5px;">
-                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Payment Type</label>
+                <div style="display: flex; gap: 15px; margin-top: 8px;">
+                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 14px;">
                         <input type="radio" name="paymentType" value="cash" checked onchange="togglePaymentType()"> Cash
                     </label>
-                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
-                        <input type="radio" name="paymentType" value="credit" onchange="togglePaymentType()"> Credit (Mkopo)
+                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 14px;">
+                        <input type="radio" name="paymentType" value="credit" onchange="togglePaymentType()"> Credit
                     </label>
                 </div>
             </div>
         </div>
 
-        <div class="cart-summary">
-            <div class="summary-row">
-                <span>Subtotal</span>
-                <span id="cartSubtotal">TZS 0</span>
-            </div>
-            <div class="summary-row">
-                <span>VAT (18%)</span>
-                <span id="cartVat">TZS 0</span>
-            </div>
-            <div class="summary-row">
-                <span>Discount</span>
-                <span id="cartDiscount">TZS 0</span>
-            </div>
-            <div class="summary-row total-row">
-                <span>TOTAL</span>
-                <span id="cartTotal">TZS 0</span>
-            </div>
+        <div class="cart-summary" id="cartSummary">
+            <!-- Hapa JS itajaza jumla -->
+            <div class="summary-row"><span>Subtotal</span><span id="cartSubtotal">TZS 0</span></div>
+            <div class="summary-row"><span>VAT (18%)</span><span id="cartVat">TZS 0</span></div>
+            <div class="summary-row"><span>Discount</span><span id="cartDiscount">TZS 0</span></div>
+            <div class="summary-row total-row"><span>TOTAL</span><span id="cartTotal">TZS 0</span></div>
             <button class="btn-checkout" onclick="openCheckoutModal()">Checkout</button>
         </div>
     </div> 
@@ -98,8 +87,10 @@
             </div>
             
             <div id="cashPaymentSection">
-                <label for="amountPaidInput">Amount Paid (Cash):</label>
-                <input type="number" id="amountPaidInput" class="form-control" placeholder="Enter amount..." oninput="calculateChange()">
+                <div class="form-group">
+                    <label for="amountPaidInput">Amount Paid (Cash):</label>
+                    <input type="number" id="amountPaidInput" class="form-control" placeholder="Enter amount..." oninput="calculateChange()">
+                </div>
                 
                 <div class="change-display">
                     <p>Change: <strong id="modalChange">TZS 0</strong></p>
@@ -107,7 +98,11 @@
             </div>
 
             <div id="creditPaymentSection" style="display: none;">
-                <p style="color: #DC3545; font-weight: bold; text-align: center;">This will be added to the customer's debt.</p>
+                <div style="background: #FEE2E2; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                    <p style="color: #991B1B; font-weight: 600; text-align: center; margin: 0; font-size: 14px;">
+                        <i class="fas fa-info-circle"></i> This amount will be added to the customer's debt.
+                    </p>
+                </div>
             </div>
         </div>
         <div class="modal-footer">
@@ -117,6 +112,5 @@
     </div>
 </div>
 
-<!-- JavaScript yetu -->
 <script src="{% static 'js/pos.js' %}"></script>
 {% endblock %}

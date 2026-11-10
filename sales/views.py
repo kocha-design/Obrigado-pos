@@ -95,16 +95,15 @@ def pos_view(request):
         return render(request, 'public_home.html') 
     
     products = Product.objects.filter(is_active=True)
-    categories = Category.objects.all()
-    customers = Customer.objects.all() # <--- Ongeza hii
+    categories = Category.objects.all() # <--- Ongeza hii
+    customers = Customer.objects.all()
     
     context = {
         'products': products,
-        'categories': categories,
-        'customers': customers, # <--- Ongeza hii
+        'categories': categories, # <--- Ongeza hii
+        'customers': customers,
     }
     return render(request, 'pos.html', context)
-
 
 @login_required(login_url='/login/')
 @csrf_exempt 
@@ -275,20 +274,23 @@ def sales_history(request):
 # Dashboard View
 @login_required(login_url='/login/')
 def dashboard(request):
-    from django.utils import timezone
-    from django.db.models import Sum
-    
     today = timezone.now().date()
+    # Vuta mauzo ya leo
     today_sales = Sale.objects.filter(created_at__date=today, status='completed')
     
     total_sales_today = today_sales.aggregate(Sum('total'))['total__sum'] or 0
     transactions_today = today_sales.count()
     
+    # --- HAPA NDIPO TATIZO LILIKUWA ---
+    # Tunatengeneza variable ya bidhaa zilizo na stock ndogo
+    low_stock_products = Product.objects.filter(is_active=True, stock_qty__lte=F('low_stock_alert'))
+    
     context = {
         'total_sales_today': total_sales_today,
         'transactions_today': transactions_today,
+        'low_stock_count': low_stock_products.count(),      # <--- Sasa inafanya kazi
+        'low_stock_products': low_stock_products[:5],       # Onyesha 5 tu
         'recent_sales': Sale.objects.all().order_by('-created_at')[:5],
-        # Kama una low_stock, ongeza hapa
     }
     return render(request, 'dashboard.html', context)
 
