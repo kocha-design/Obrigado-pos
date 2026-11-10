@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Client, Domain, PasswordResetRequest
+from .models import Client, Domain, PasswordResetRequest, PageContent
 
 @admin.register(Client)
 class ClientAdmin(admin.ModelAdmin):
@@ -22,3 +22,7 @@ class PasswordResetRequestAdmin(admin.ModelAdmin):
         queryset.update(is_resolved=True)
         self.message_user(request, "Selected requests marked as resolved.")
     mark_as_resolved.short_description = "Mark as resolved"
+    
+@admin.register(PageContent)
+class PageContentAdmin(admin.ModelAdmin):
+    list_display = ('page_type', 'title', 'updated_at')

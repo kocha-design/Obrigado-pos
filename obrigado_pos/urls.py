@@ -36,7 +36,13 @@ from sales.views import (
     forgot_password,
     view_receipt,
     landing_page,
-    tenant_signup
+    tenant_signup,
+    pricing_page,
+    privacy_page,
+    terms_page,
+    superadmin_dashboard,
+    superadmin_login,
+    superadmin_logout
 )
 
 urlpatterns = [
@@ -69,5 +75,11 @@ urlpatterns = [
     path('forgot-password/', forgot_password, name='forgot_password'),
     path('sales-history/receipt/<int:sale_id>/', view_receipt, name='view_receipt'),
     path('signup/', tenant_signup, name='tenant_signup'),
+    path('pricing/', pricing_page, name='pricing_page'),
+    path('privacy/', privacy_page, name='privacy_page'),
+    path('terms/', terms_page, name='terms_page'),
+    path('superadmin/login/', superadmin_login, name='superadmin_login'),
+    path('superadmin/dashboard/', superadmin_dashboard, name='superadmin_dashboard'),
+    path('superadmin/logout/', superadmin_logout, name='superadmin_logout'),
 ]
 

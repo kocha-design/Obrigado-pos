@@ -25,6 +25,41 @@ from customers.models import Client, Domain
 from django.db import transaction
 import uuid
 from datetime import timedelta
+from django.db import connection 
+from customers.models import PageContent
+from customers.models import Client
+
+@login_required(login_url='/superadmin/login/')
+def superadmin_dashboard(request):
+    if not request.user.is_superuser or connection.schema_name != 'public':
+        return redirect('landing_page')
+    
+    tenants = Client.objects.all().order_by('-created_on')
+    
+    # Mahesabu ya jumla
+    total_stores = tenants.count()
+    active_stores = tenants.filter(on_trial=False).count()
+    trial_stores = tenants.filter(on_trial=True).count()
+    
+    context = {
+        'tenants': tenants,
+        'total_stores': total_stores,
+        'active_stores': active_stores,
+        'trial_stores': trial_stores,
+    }
+    return render(request, 'superadmin_dashboard.html', context)
+
+def pricing_page(request):
+    content = PageContent.objects.filter(page_type='pricing').first()
+    return render(request, 'static_page.html', {'content': content, 'page_type': 'pricing'})
+
+def privacy_page(request):
+    content = PageContent.objects.filter(page_type='privacy').first()
+    return render(request, 'static_page.html', {'content': content, 'page_type': 'privacy'})
+
+def terms_page(request):
+    content = PageContent.objects.filter(page_type='terms').first()
+    return render(request, 'static_page.html', {'content': content, 'page_type': 'terms'})
 
 def forgot_password(request):
     tenant_name = connection.tenant.name # Inapata jina la duka (mfano: Duka La Familia)
@@ -449,19 +484,21 @@ def tenant_signup(request):
                     store_name = form.cleaned_data['store_name']
                     
                     # Hesabu tarehe ya mwisho wa trial (Siku 5 kuanzia leo)
+                    from django.utils import timezone
+                    from datetime import timedelta
                     trial_end_date = timezone.now().date() + timedelta(days=5)
                     
                     tenant = Client(
                         schema_name=subdomain,
                         name=store_name,
-                        paid_until=trial_end_date,  # <--- Siku 5 za majaribio
+                        paid_until=trial_end_date,
                         on_trial=True
                     )
                     tenant.save()
                     
                     # 2. Unganisha Domain (Subdomain)
                     domain = Domain(
-                        domain=f"{subdomain}.localhost",  # Badilisha kuwa .obrigadopos.com kwenye production
+                        domain=f"{subdomain}.localhost",
                         tenant=tenant,
                         is_primary=True
                     )
@@ -469,7 +506,6 @@ def tenant_signup(request):
                     
                     # 3. Unda Admin (Superuser) wa Duka
                     # Tunatengeneza user kwenye schema ya duka
-                    from django.db import connection
                     old_tenant = connection.tenant
                     connection.set_tenant(tenant)
                     
@@ -492,3 +528,29 @@ def tenant_signup(request):
         form = TenantSignupForm()
         
     return render(request, 'signup.html', {'form': form})
+
+
+def superadmin_login(request):
+    # Angalia kama tupo kwenye public schema
+    if connection.schema_name != 'public':
+        return redirect('landing_page')
+    
+    if request.user.is_authenticated and request.user.is_superuser:
+        return redirect('superadmin_dashboard')
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        
+        if user is not None and user.is_superuser:
+            login(request, user)
+            return redirect('superadmin_dashboard')
+        else:
+            messages.error(request, "Invalid credentials or you are not a Super Admin.")
+            
+    return render(request, 'superadmin_login.html')
+
+def superadmin_logout(request):
+    logout(request)
+    return redirect('superadmin_login')

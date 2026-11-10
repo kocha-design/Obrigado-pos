@@ -77,8 +77,8 @@
         </a>
 <div class="nav-links">
     <a href="#features">Features</a>
-    <a href="#pricing">Pricing</a>
-    <a href="/admin/login/">Login</a> <!-- <--- Badilisha iwe Admin Login -->
+   <a href="{% url 'pricing_page' %}">Pricing</a>
+    <a href="{% url 'superadmin_login' %}">Login</a>
     <a href="{% url 'tenant_signup' %}" class="btn-login">Sign Up Free</a>
 </div>
     </nav>
@@ -88,10 +88,10 @@
         <div class="hero-content">
             <h1>Smart POS,<br>Real Services.</h1>
             <p>The all-in-one Point of Sale system built for Tanzanian businesses. Manage sales, track inventory, and grow effortlessly.</p>
-            <div class="hero-buttons">
-                <a href="#" class="btn-hero btn-primary-hero">Start Free Trial</a>
-                <a href="#features" class="btn-hero btn-secondary-hero">Learn More</a>
-            </div>
+<div class="hero-buttons">
+    <a href="{% url 'tenant_signup' %}" class="btn-hero btn-primary-hero">Start Free Trial</a>
+    <a href="#features" class="btn-hero btn-secondary-hero">Learn More</a>
+</div>
         </div>
         <div class="hero-image">
             <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="POS Dashboard">
@@ -141,12 +141,12 @@
     <section class="cta" id="pricing">
         <h2>Ready to Grow Your Business?</h2>
         <p>Join hundreds of Tanzanian businesses using Obrigado POS to sell smarter.</p>
-        <a href="#" class="btn-cta">Get Started Today <i class="fas fa-arrow-right" style="margin-left: 8px;"></i></a>
+       <a href="{% url 'tenant_signup' %}" class="btn-cta">Get Started Today <i class="fas fa-arrow-right" style="margin-left: 8px;"></i></a>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Random Technology Solutions. All rights reserved. <br> <a href="#">Privacy Policy</a> &bull; <a href="#">Terms of Service</a></p>
+        <p>&copy; 2026 Random Technology Solutions. All rights reserved. <br> <a href="{% url 'privacy_page' %}">Privacy Policy</a> &bull; <a href="{% url 'terms_page' %}">Terms of Service</a>
     </footer>
 
 </body>
