@@ -82,7 +82,6 @@ def forgot_password(request):
 
 @login_required(login_url='/login/')
 def store_settings(request):
-    # Tunachukua settings ya kwanza (kwa kuwa ni duka moja)
     settings, created = StoreSettings.objects.get_or_create(id=1)
     
     if request.method == 'POST':
@@ -91,11 +90,21 @@ def store_settings(request):
         settings.address = request.POST.get('address')
         settings.phone = request.POST.get('phone')
         settings.vat_rate = request.POST.get('vat_rate')
+        
+        # White-Label fields
+        settings.custom_brand_name = request.POST.get('custom_brand_name', 'Obrigado POS')
+        settings.custom_footer_text = request.POST.get('custom_footer_text', '')
+        
+        # Logo (kama una image field)
+        if 'logo' in request.FILES:
+            settings.logo = request.FILES['logo']
+        
         settings.save()
         messages.success(request, "Settings updated successfully!")
         return redirect('store_settings')
         
     return render(request, 'settings.html', {'settings': settings})
+
 @login_required(login_url='/login/')
 def supplier_list(request):
     suppliers = Supplier.objects.all().order_by('name')

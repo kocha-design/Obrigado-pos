@@ -174,3 +174,13 @@ body { background-color: var(--bg-light); color: var(--text-dark); font-size: 14
 .alert-list { list-style: none; }
 .alert-list li { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--border-color); font-weight: 500; }
 .alert-list li:last-child { border-bottom: none; }
+
+.app-footer {
+    padding: 15px 30px;
+    background: var(--white);
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+}

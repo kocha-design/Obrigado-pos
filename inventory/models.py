@@ -41,3 +41,16 @@ class StoreSettings(models.Model):
 
     def __str__(self):
         return self.store_name
+    
+class StoreSettings(models.Model):
+    # ... fields zilizopo ...
+    store_name = models.CharField(max_length=150, default="My Store")
+    tin_number = models.CharField(max_length=50, blank=True, null=True)
+    address = models.TextField(blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    vat_rate = models.DecimalField(max_digits=5, decimal_places=2, default=18.00)
+    
+    # === MPYA: Kwa ajili ya White-Label ===
+    custom_brand_name = models.CharField(max_length=100, default="Obrigado POS", help_text="The name shown in the footer and topbar.")
+    custom_footer_text = models.CharField(max_length=200, blank=True, null=True, help_text="Optional. Leave blank for default.")
+    logo = models.ImageField(upload_to='logos/', blank=True, null=True)

@@ -7,6 +7,7 @@
     {% load static %}
     <!-- Font Awesome kwa ajili ya icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
@@ -14,49 +15,53 @@
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h2>Obrigado POS</h2>
+                <h2>{{ store_settings.custom_brand_name|default:"Obrigado POS" }}</h2>
                 <p>Smart POS, Real Services</p>
             </div>
-<ul class="nav-links">
-    <!-- Dashboard -->
-<li class="{% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
-    <a href="{% url 'dashboard_home' %}"><i class="fas fa-chart-line"></i> Dashboard</a>
-</li>
-    
-    <!-- POS -->
-    <li class="{% if request.resolver_match.url_name == 'pos_home' %}active{% endif %}">
-        <a href="{% url 'pos_home' %}"><i class="fas fa-shopping-cart"></i> POS / Checkout</a>
-    </li>
-    
-    <!-- Products -->
-    <li class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
-        <a href="{% url 'product_list' %}"><i class="fas fa-box"></i> Products</a>
-    </li>
+            <ul class="nav-links">
+                <!-- Dashboard -->
+                <li class="{% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+                    <a href="{% url 'dashboard_home' %}"><i class="fas fa-chart-line"></i> Dashboard</a>
+                </li>
+                
+                <!-- POS -->
+                <li class="{% if request.resolver_match.url_name == 'pos_home' %}active{% endif %}">
+                    <a href="{% url 'pos_home' %}"><i class="fas fa-shopping-cart"></i> POS / Checkout</a>
+                </li>
+                
+                <!-- Products -->
+                <li class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
+                    <a href="{% url 'product_list' %}"><i class="fas fa-box"></i> Products</a>
+                </li>
 
-    <!-- Sales History -->
-    <li class="{% if request.resolver_match.url_name == 'sales_history' %}active{% endif %}">
-        <a href="{% url 'sales_history' %}"><i class="fas fa-file-invoice"></i> Sales History</a>
-    </li>
-    
-    <!-- Nyinginezo (bado hazijafanywa) -->
-<li class="{% if request.resolver_match.url_name == 'customer_list' %}active{% endif %}">
-    <a href="{% url 'customer_list' %}"><i class="fas fa-users"></i> Customers</a>
-</li>
-<li class="{% if request.resolver_match.url_name == 'supplier_list' %}active{% endif %}">
-    <a href="{% url 'supplier_list' %}"><i class="fas fa-truck"></i> Suppliers</a>
-</li>
-<li class="{% if request.resolver_match.url_name == 'store_settings' %}active{% endif %}">
-    <a href="{% url 'store_settings' %}"><i class="fas fa-cog"></i> Settings</a>
-</li>
-</ul>
-<div class="sidebar-footer">
-    <form method="POST" action="{% url 'custom_logout' %}" style="margin: 0; padding: 0;">
-        {% csrf_token %}
-        <button type="submit" style="background: none; border: none; color: #ccc; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;">
-            <i class="fas fa-sign-out-alt" style="width: 25px;"></i> Logout
-        </button>
-    </form>
-</div>
+                <!-- Sales History -->
+                <li class="{% if request.resolver_match.url_name == 'sales_history' %}active{% endif %}">
+                    <a href="{% url 'sales_history' %}"><i class="fas fa-file-invoice"></i> Sales History</a>
+                </li>
+                
+                <!-- Customers -->
+                <li class="{% if request.resolver_match.url_name == 'customer_list' %}active{% endif %}">
+                    <a href="{% url 'customer_list' %}"><i class="fas fa-users"></i> Customers</a>
+                </li>
+
+                <!-- Suppliers -->
+                <li class="{% if request.resolver_match.url_name == 'supplier_list' %}active{% endif %}">
+                    <a href="{% url 'supplier_list' %}"><i class="fas fa-truck"></i> Suppliers</a>
+                </li>
+
+                <!-- Settings -->
+                <li class="{% if request.resolver_match.url_name == 'store_settings' %}active{% endif %}">
+                    <a href="{% url 'store_settings' %}"><i class="fas fa-cog"></i> Settings</a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <form method="POST" action="{% url 'custom_logout' %}" style="margin: 0; padding: 0;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: none; border: none; color: #ccc; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 10px 15px;">
+                        <i class="fas fa-sign-out-alt" style="width: 25px;"></i> Logout
+                    </button>
+                </form>
+            </div>
         </aside>
 
         <!-- Main Content -->
@@ -64,24 +69,36 @@
             <!-- Topbar -->
             <header class="topbar">
                 <div class="store-info">
-                    <h3>Duka La Familia</h3>
+                    <h3>{{ store_settings.store_name|default:"My Store" }}</h3>
                 </div>
                 <div class="user-info">
-    <span>{{ request.user.username|title }} (Cashier)</span>
-</div>
+                    <span>{{ request.user.username|title }} (Cashier)</span>
+                </div>
             </header>
 
             <!-- Content Block -->
-<div class="content-wrapper">
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">
-                {{ message }}
+            <div class="content-wrapper">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                {% block content %}{% endblock %}
             </div>
-        {% endfor %}
-    {% endif %}
-    {% block content %}{% endblock %}
-</div>
+
+            <!-- Footer ya White-Label -->
+            <footer class="app-footer">
+                <p>
+                    {% if store_settings.custom_footer_text %}
+                        {{ store_settings.custom_footer_text }}
+                    {% else %}
+                        {{ store_settings.store_name|default:"My Store" }} &bull; Powered by 
+                        <strong style="color: var(--primary-navy);">Obrigado POS</strong>
+                    {% endif %}
+                </p>
+            </footer>
         </main>
     </div>
 </body>

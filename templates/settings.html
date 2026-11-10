@@ -2,30 +2,51 @@
 {% block title %}Settings - Obrigado POS{% endblock %}
 {% block content %}
 <div class="page-header"><h2>Store Settings</h2></div>
-<div class="card" style="max-width: 600px; margin: 0 auto;">
-    <form method="POST">
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
-        <div class="form-group" style="margin-bottom: 15px;">
-            <label style="font-weight: bold;">Store Name</label>
-            <input type="text" name="store_name" value="{{ settings.store_name }}" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" required>
+        
+        <h3 style="color: var(--primary-navy); margin-bottom: 20px;">Store Information</h3>
+        
+        <div class="form-group">
+            <label>Store Name</label>
+            <input type="text" name="store_name" value="{{ settings.store_name }}" class="form-control" required>
         </div>
-        <div class="form-group" style="margin-bottom: 15px;">
-            <label style="font-weight: bold;">TIN Number</label>
-            <input type="text" name="tin_number" value="{{ settings.tin_number|default:'' }}" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        <div class="form-group">
+            <label>TIN Number</label>
+            <input type="text" name="tin_number" value="{{ settings.tin_number|default:'' }}" class="form-control">
         </div>
-        <div class="form-group" style="margin-bottom: 15px;">
-            <label style="font-weight: bold;">Phone</label>
-            <input type="text" name="phone" value="{{ settings.phone|default:'' }}" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        <div class="form-group">
+            <label>Phone</label>
+            <input type="text" name="phone" value="{{ settings.phone|default:'' }}" class="form-control">
         </div>
-        <div class="form-group" style="margin-bottom: 15px;">
-            <label style="font-weight: bold;">Address</label>
-            <textarea name="address" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" rows="3">{{ settings.address|default:'' }}</textarea>
+        <div class="form-group">
+            <label>Address</label>
+            <textarea name="address" class="form-control" rows="3">{{ settings.address|default:'' }}</textarea>
         </div>
-        <div class="form-group" style="margin-bottom: 15px;">
-            <label style="font-weight: bold;">VAT Rate (%)</label>
-            <input type="number" step="0.01" name="vat_rate" value="{{ settings.vat_rate }}" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;" required>
+        <div class="form-group">
+            <label>VAT Rate (%)</label>
+            <input type="number" step="0.01" name="vat_rate" value="{{ settings.vat_rate }}" class="form-control" required>
         </div>
-        <button type="submit" class="btn-primary" style="width: 100%;">Save Settings</button>
+
+        <hr style="margin: 30px 0; border: none; border-top: 1px solid #E2E8F0;">
+        
+        <h3 style="color: var(--primary-navy); margin-bottom: 20px;">White-Label Branding</h3>
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Customize the name that appears in your POS system.</p>
+
+        <div class="form-group">
+            <label>Custom Brand Name (Top of POS)</label>
+            <input type="text" name="custom_brand_name" value="{{ settings.custom_brand_name|default:'Obrigado POS' }}" class="form-control" required>
+            <small style="color: #64748B; font-size: 12px;">This name will appear in the top bar and sidebar.</small>
+        </div>
+        
+        <div class="form-group">
+            <label>Custom Footer Text</label>
+            <input type="text" name="custom_footer_text" value="{{ settings.custom_footer_text|default:'' }}" class="form-control" placeholder="e.g. Powered by My Company Ltd">
+            <small style="color: #64748B; font-size: 12px;">Optional. Leave blank to use default.</small>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px;">Save Settings</button>
     </form>
 </div>
 {% endblock %}
